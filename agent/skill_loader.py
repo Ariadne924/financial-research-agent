@@ -23,7 +23,9 @@ def load_skills(root: Path, names: list[str]) -> list[LoadedSkill]:
         if root.resolve() not in path.parents:
             raise ValueError(f"Skill 路径越界：{name}")
         raw = path.read_bytes()
-        text = raw.decode("utf-8")
+        # Git may materialize Markdown with CRLF on Windows runners.  Parse a
+        # normalized view while hashing the original bytes for exact replay.
+        text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
         if not text.startswith("---\n"):
             raise ValueError(f"Skill 缺少 YAML frontmatter：{name}")
         parts = text.split("---", 2)
