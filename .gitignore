@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+*.egg-info/
+
+# 运行时
+logs/*
+!logs/.gitkeep
+*.log
+*.tmp
+
+# 系统/Office
+~$*
+.DS_Store
+Thumbs.db
+
+# Obsidian 本地配置
+.obsidian/
+
+# 敏感配置（token 等不入库）
+.env
+*.env
+.streamlit/secrets.toml
+config/.env
+# 注意：data/10_analysis_scripts/config.py 含 tushare token，提交前请确认是否脱敏
+
+# 构建产物
+dist/
+build/
+*.png
+!data/09_images/*

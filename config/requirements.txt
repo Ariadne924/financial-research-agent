@@ -1,0 +1,2 @@
+# Backward-compatible path. The authoritative exact runtime lock is at repository root.
+-r ../requirements.lock

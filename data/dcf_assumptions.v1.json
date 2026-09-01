@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "valuation_date": "2026-08-31",
+  "discount_convention": "year_end",
+  "wacc": {
+    "risk_free_rate": {
+      "value": 0.016988,
+      "source_id": "SRC-CHINABOND-CGB10Y-20260827",
+      "source_label": "中债国债收益率曲线：2026-08-27，10年期1.6988%",
+      "url": "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/more?locale=cn_zh",
+      "classification": "fact_market_data",
+      "confidence": "high",
+      "as_of": "2026-08-27"
+    },
+    "equity_risk_premium": {
+      "value": 0.0514,
+      "source_id": "SRC-DAMODARAN-CHINA-ERP-20260105",
+      "source_label": "Damodaran Country Risk Premiums：China Equity Risk Premium 5.14%",
+      "url": "https://pages.stern.nyu.edu/adamodar/New_Home_Page/datafile/ctryprem.html",
+      "classification": "external_method_input",
+      "confidence": "medium",
+      "as_of": "2026-01-05"
+    },
+    "beta": {
+      "value": 2.1075470065743724,
+      "source_id": "SRC-DAMODARAN-CHINA-BETA-BLEND-20260105",
+      "source_label": "Damodaran China行业Beta：Metals & Mining 2.14457、Semiconductor 1.876689；按2025年报业务收入权重加权",
+      "url": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/betaChina.xlsx",
+      "classification": "inference_bottom_up_beta",
+      "confidence": "low",
+      "as_of": "2026-01-05"
+    },
+    "pretax_cost_of_debt": {
+      "value": 0.048518035882644944,
+      "source_id": "SRC-2025-DEBT-COST-DERIVED",
+      "source_label": "2025年利息费用0.608655亿元 / 2024-2025平均有息债务12.544923亿元",
+      "classification": "inference_historical_cost",
+      "confidence": "medium",
+      "as_of": "2025-12-31"
+    },
+    "tax_rate": {
+      "value": 0.15,
+      "source_id": "SRC-MODEL-TAX-NORMALIZED",
+      "source_label": "三表模型标准化税率；2025年所得税受递延税项影响，非报告期有效税率",
+      "classification": "assumption_inferred",
+      "confidence": "low",
+      "as_of": "2026-08-31"
+    }
+  },
+  "terminal_growth": {
+    "downside": {
+      "value": 0.01,
+      "source_id": "SRC-DCF-TERMINAL-GROWTH-GUARDRAIL",
+      "source_label": "长期名义增长情景边界1%-3%；尚未接入权威长期GDP预测，因此列为高不确定性假设",
+      "classification": "opinion_assumption",
+      "confidence": "low",
+      "as_of": "2026-08-31"
+    },
+    "base": {
+      "value": 0.02,
+      "source_id": "SRC-DCF-TERMINAL-GROWTH-GUARDRAIL",
+      "source_label": "长期名义增长情景边界1%-3%；尚未接入权威长期GDP预测，因此列为高不确定性假设",
+      "classification": "opinion_assumption",
+      "confidence": "low",
+      "as_of": "2026-08-31"
+    },
+    "upside": {
+      "value": 0.03,
+      "source_id": "SRC-DCF-TERMINAL-GROWTH-GUARDRAIL",
+      "source_label": "长期名义增长情景边界1%-3%；尚未接入权威长期GDP预测，因此列为高不确定性假设",
+      "classification": "opinion_assumption",
+      "confidence": "low",
+      "as_of": "2026-08-31"
+    }
+  }
+}

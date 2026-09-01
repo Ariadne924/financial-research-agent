@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "period": "FY2025",
+  "listed_company_nature": "民营控股上市公司",
+  "reconciliation_status": "not_reconcilable",
+  "group_unallocated_subsidy_10000": null,
+  "source": {"path": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 35},
+  "rows": [
+    {"name": "云南鑫耀半导体材料", "ownership_pct": 95.92, "business": "InP/GaAs晶片", "revenue_10000": 51569.0, "net_profit_10000": 2650.5, "nature": "民营控股子公司", "nature_basis": "上市公司年报披露持股95.92%，上市公司控制链为自然人控制", "subsidy_10000": null},
+    {"name": "武汉云晶飞光纤材料", "ownership_pct": null, "business": "光纤用四氯化锗", "revenue_10000": 22596.0, "net_profit_10000": 875.6, "nature": "控股子公司（股比待补）", "nature_basis": "纳入上市公司年报主要子公司披露；本数据集尚未验证直接持股比例", "subsidy_10000": null},
+    {"name": "云南临沧布洛森科技", "ownership_pct": null, "business": "锗产品购销", "revenue_10000": 53019.0, "net_profit_10000": 167.4, "nature": "控股子公司（股比待补）", "nature_basis": "纳入上市公司年报主要子公司披露；本数据集尚未验证直接持股比例", "subsidy_10000": null},
+    {"name": "昆明云锗高新技术", "ownership_pct": 100.0, "business": "光学锗镜头", "revenue_10000": 23599.0, "net_profit_10000": -699.9, "nature": "全资子公司", "nature_basis": "上市公司年报披露持股100%", "subsidy_10000": null},
+    {"name": "云南东昌金属加工", "ownership_pct": null, "business": "锗系列产品", "revenue_10000": 22680.0, "net_profit_10000": -2346.1, "nature": "控股子公司（股比待补）", "nature_basis": "纳入上市公司年报主要子公司披露；本数据集尚未验证直接持股比例", "subsidy_10000": null},
+    {"name": "临沧韭菜坝锗业", "ownership_pct": null, "business": "锗冶炼", "revenue_10000": 2412.0, "net_profit_10000": -641.0, "nature": "控股子公司（股比待补）", "nature_basis": "纳入上市公司年报主要子公司披露；本数据集尚未验证直接持股比例", "subsidy_10000": null},
+    {"name": "临沧天浩有色", "ownership_pct": null, "business": "废锗煤渣", "revenue_10000": 20.0, "net_profit_10000": -6.3, "nature": "控股子公司（股比待补）", "nature_basis": "纳入上市公司年报主要子公司披露；本数据集尚未验证直接持股比例", "subsidy_10000": null},
+    {"name": "云南锗业生物科技", "ownership_pct": null, "business": "有机锗日化（新设）", "revenue_10000": 0.0, "net_profit_10000": -45.5, "nature": "控股子公司（股比待补）", "nature_basis": "上市公司年报披露为共同出资设立控股子公司", "subsidy_10000": null},
+    {"name": "云南东润进出口", "ownership_pct": null, "business": "贸易（已注销）", "revenue_10000": null, "net_profit_10000": null, "nature": "已注销", "nature_basis": "上市公司年报披露2025年完成注销", "subsidy_10000": null}
+  ]
+}

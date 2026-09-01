@@ -1,0 +1,31 @@
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F8F8"
+textColor = "#172033"
+linkColor = "#0F766E"
+borderColor = "#D9E4E8"
+showWidgetBorder = true
+baseRadius = "10px"
+buttonRadius = "10px"
+redColor = "#C94F4F"
+orangeColor = "#C47A2C"
+greenColor = "#16856B"
+blueColor = "#2563A6"
+violetColor = "#6750A4"
+grayColor = "#667085"
+chartCategoricalColors = ["#0F766E", "#2563A6", "#D6604D", "#C47A2C", "#6750A4", "#16856B"]
+
+[theme.sidebar]
+backgroundColor = "#F4F8F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172033"
+primaryColor = "#0F766E"
+
+[server]
+address = "0.0.0.0"
+port = 8506
+headless = true
+enableCORS = true
+enableXsrfProtection = true

@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "snapshots": [
+    {
+      "period": "2025H1",
+      "label": "2025 半年度",
+      "kind": "H1",
+      "source_path": "02_interim_reports/云南锗业_2025年半年度报告.pdf",
+      "source_page": 7,
+      "fields": {
+        "revenue": {
+          "value": 529499250.02,
+          "prev": 348134313.61,
+          "yoy": 52.1,
+          "unit": "元",
+          "source_page": 7,
+          "method": "rule",
+          "label": "事实"
+        },
+        "net_profit_attr": {
+          "value": 22149756.78,
+          "prev": -9244439.9,
+          "yoy": 339.6,
+          "unit": "元",
+          "source_page": 7,
+          "method": "rule",
+          "label": "事实"
+        },
+        "net_profit_deducted": {
+          "value": 7689291.33,
+          "prev": -17232079.09,
+          "yoy": 144.62,
+          "unit": "元",
+          "source_page": 7,
+          "method": "rule",
+          "label": "事实"
+        },
+        "op_cash_flow": {
+          "value": -131904115.93,
+          "prev": -83100139.58,
+          "yoy": -58.73,
+          "unit": "元",
+          "source_page": 7,
+          "method": "rule",
+          "label": "事实"
+        },
+        "basic_eps": {
+          "value": 0.034,
+          "prev": -0.014,
+          "yoy": 342.86,
+          "unit": "元/股",
+          "source_page": 7,
+          "method": "rule",
+          "label": "事实"
+        },
+        "diluted_eps": {
+          "value": 0.034,
+          "prev": -0.014,
+          "yoy": 342.86,
+          "unit": "元/股",
+          "source_page": 7,
+          "method": "rule",
+          "label": "事实"
+        },
+        "weighted_roe": {
+          "value": 1.51,
+          "prev": -0.66,
+          "yoy": 2.17,
+          "unit": "%",
+          "source_page": 7,
+          "method": "rule",
+          "label": "事实"
+        },
+        "total_assets": {
+          "value": 3489137385.19,
+          "prev": 3177410099.96,
+          "yoy": 9.81,
+          "unit": "元",
+          "source_page": 7,
+          "method": "rule",
+          "label": "事实"
+        },
+        "net_assets_attr": {
+          "value": 1460112680.98,
+          "prev": 1455601009.55,
+          "yoy": 0.31,
+          "unit": "元",
+          "source_page": 7,
+          "method": "rule",
+          "label": "事实"
+        }
+      }
+    },
+    {
+      "period": "2025Q3",
+      "label": "2025 三季度",
+      "kind": "Q3",
+      "source_path": "02_interim_reports/云南锗业_2025年三季度报告.pdf",
+      "source_page": 2,
+      "fields": {
+        "revenue": {
+          "value": 269330840.91,
+          "prev": 74.19,
+          "yoy": 798830090.93,
+          "unit": "元",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "net_profit_attr": {
+          "value": -4001542.61,
+          "prev": -110.33,
+          "yoy": 18148214.17,
+          "unit": "元",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "net_profit_deducted": {
+          "value": -5457356.21,
+          "prev": -117.6,
+          "yoy": 2231935.12,
+          "unit": "元",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "basic_eps": {
+          "value": -0.006,
+          "prev": -110.17,
+          "yoy": 0.028,
+          "unit": "元/股",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "diluted_eps": {
+          "value": -0.006,
+          "prev": -110.17,
+          "yoy": 0.028,
+          "unit": "元/股",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "weighted_roe": {
+          "value": -0.28,
+          "prev": -3.0,
+          "yoy": 1.24,
+          "unit": "%",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "total_assets": {
+          "value": 3500378316.89,
+          "prev": 3177410099.96,
+          "yoy": 10.16,
+          "unit": "元",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        }
+      }
+    },
+    {
+      "period": "2026H1",
+      "label": "2026 半年度",
+      "kind": "H1",
+      "source_path": "02_interim_reports/云南锗业_2026年半年度公告.pdf",
+      "source_page": null,
+      "fields": {}
+    },
+    {
+      "period": "2026Q1",
+      "label": "2026 一季度",
+      "kind": "Q1",
+      "source_path": "02_interim_reports/云南锗业_2026年一季度报告.pdf",
+      "source_page": 2,
+      "fields": {
+        "revenue": {
+          "value": 288865931.79,
+          "prev": 240098237.36,
+          "yoy": 20.31,
+          "unit": "元",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "net_profit_attr": {
+          "value": 9107109.94,
+          "prev": 10199386.7,
+          "yoy": -10.71,
+          "unit": "元",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "net_profit_deducted": {
+          "value": 4846970.85,
+          "prev": 7142366.89,
+          "yoy": -32.14,
+          "unit": "元",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "op_cash_flow": {
+          "value": 22757214.15,
+          "prev": -98906540.48,
+          "yoy": 123.01,
+          "unit": "元",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "basic_eps": {
+          "value": 0.014,
+          "prev": 0.016,
+          "yoy": -12.5,
+          "unit": "元/股",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "diluted_eps": {
+          "value": 0.014,
+          "prev": 0.016,
+          "yoy": -12.5,
+          "unit": "元/股",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "weighted_roe": {
+          "value": 0.62,
+          "prev": 0.7,
+          "yoy": -0.08,
+          "unit": "%",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        },
+        "total_assets": {
+          "value": 3485511487.2,
+          "prev": 3408829950.35,
+          "yoy": 2.25,
+          "unit": "元",
+          "source_page": 2,
+          "method": "rule",
+          "label": "事实"
+        }
+      }
+    }
+  ]
+}

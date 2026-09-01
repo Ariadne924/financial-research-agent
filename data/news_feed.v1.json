@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-08-31T05:43:18+00:00",
+  "collection_policy": "权威源白名单、仅保存元数据与必要短摘要、原文通过链接访问",
+  "items": [
+    {
+      "title": "12天11板大牛股，今起复牌！磷化铟基板价格飙涨，多股业绩向好 - 证券时报",
+      "source": "证券时报",
+      "published_at": "2026-08-18T00:05:13+00:00",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9SWWNfS2szUzM5dEJQQmRPa2g5aDE2eE8xQ3FsR0JFRWc5LUhXR09JQS1CNkZCbmJ3eGhtX2NocE9YTXdlOUtIT2NMTlVrTDN6dlkyWVNTNVoxOXg4?oc=5",
+      "summary": "12天11板大牛股，今起复牌！磷化铟基板价格飙涨，多股业绩向好 证券时报",
+      "classification": "authoritative_media_fact",
+      "topics": [
+        "磷化铟"
+      ]
+    },
+    {
+      "title": "2连板热门股提示风险：主营不包括磷化铟衬底业务 - 证券时报",
+      "source": "证券时报",
+      "published_at": "2026-08-10T12:15:17+00:00",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9INzh3VXpZelpBRmgyVDQzaWVscWM4V1pCYUE3UVdDM01wRWRoczBNSF84RXlqLXJlbHg4SGZ2YzFXbm1VYVpHVVpwMVZHWFNLZlo5cm9qSGtfOWFC?oc=5",
+      "summary": "2连板热门股提示风险：主营不包括磷化铟衬底业务 证券时报",
+      "classification": "authoritative_media_fact",
+      "topics": [
+        "磷化铟"
+      ]
+    },
+    {
+      "title": "磷化铟景气度高涨 3只概念股获机构积极关注 - 证券时报",
+      "source": "证券时报",
+      "published_at": "2026-08-07T00:23:10+00:00",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE4yaTZIT2JJcEdETHhKc01PaWxJQXZ5RDc5d3JnRElpR0lZMXFBSGFNV284TmVTbm9JTEZpX3Z4YWhUQ2haUjRlbG56a1FaUXEtVWxvV3gyc2RfRnNN?oc=5",
+      "summary": "磷化铟景气度高涨 3只概念股获机构积极关注 证券时报",
+      "classification": "authoritative_media_fact",
+      "topics": [
+        "磷化铟"
+      ]
+    },
+    {
+      "title": "磷化铟景气度高涨，3只概念股获机构积极关注（附名单） - 证券时报",
+      "source": "证券时报",
+      "published_at": "2026-08-07T00:08:16+00:00",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9HY2h2TUZaMEFISjFNdzNLSzdQY25rd0dmQ0pZc0NvaTFDMU03YUVSckZtQTRpWnpDd0YzR1N2cHFmeTE1NU4tcllpU2VGZmVJWFpBNmxMTTVab0NP?oc=5",
+      "summary": "磷化铟景气度高涨，3只概念股获机构积极关注（附名单） 证券时报",
+      "classification": "authoritative_media_fact",
+      "topics": [
+        "磷化铟"
+      ]
+    },
+    {
+      "title": "云南锗业：高品质磷化铟单晶片建设项目建设工作正按计划开展",
+      "source": "证券时报",
+      "published_at": "2026-05-13T20:11:00+08:00",
+      "url": "https://www.stcn.com/article/detail/3907785.html",
+      "summary": "公司在业绩说明会上称，磷化铟扩产项目按计划推进，拟在现有15万片/年基础上新增30万片产能。",
+      "classification": "authoritative_media_fact",
+      "topics": [
+        "云南锗业",
+        "磷化铟",
+        "产能"
+      ]
+    },
+    {
+      "title": "云南临沧鑫圆锗业股份有限公司2025年年度报告摘要",
+      "source": "上海证券报",
+      "published_at": "2026-04-23T00:00:00+08:00",
+      "url": "https://paper.cnstock.com/html/2026-04/23/content_2203934.htm",
+      "summary": "上海证券报刊载公司2025年年度报告摘要及相关公告，属于法定披露转载。",
+      "classification": "company_disclosure_reprint",
+      "topics": [
+        "云南锗业",
+        "年报",
+        "公司公告"
+      ]
+    },
+    {
+      "title": "云南锗业去年营收10.66亿元 同比增长38.89%",
+      "source": "证券时报",
+      "published_at": "2026-04-22T20:55:00+08:00",
+      "url": "https://www.stcn.com/article/detail/3781793.html",
+      "summary": "证券时报基于2025年报梳理营收、利润、现金流、产品销量与化合物半导体业务变化。",
+      "classification": "authoritative_media_fact",
+      "topics": [
+        "云南锗业",
+        "年报",
+        "锗",
+        "磷化铟"
+      ]
+    }
+  ],
+  "update_status": {
+    "provider": "Google News RSS metadata interface",
+    "accepted_new_or_updated": 4,
+    "source_allowlist": [
+      "cninfo.com.cn",
+      "cnstock.com",
+      "cs.com.cn",
+      "stcn.com",
+      "xinhuanet.com"
+    ]
+  }
+}

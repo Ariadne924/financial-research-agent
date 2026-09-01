@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "samples": [
+    {"id": "FY2023-revenue", "period": "FY2023", "statement": "income_statement", "metric": "revenue", "expected": 6.719768, "source_id": "SRC-2023-A-IS", "page": 103},
+    {"id": "FY2024-assets", "period": "FY2024", "statement": "balance_sheet", "metric": "total_assets", "expected": 31.774101, "source_id": "SRC-2025-A-BS", "page": 89},
+    {"id": "FY2025-revenue", "period": "FY2025", "statement": "income_statement", "metric": "revenue", "expected": 10.658812, "source_id": "SRC-2025-A-IS", "page": 94},
+    {"id": "FY2025-assets", "period": "FY2025", "statement": "balance_sheet", "metric": "total_assets", "expected": 34.088300, "source_id": "SRC-2025-A-BS", "page": 89},
+    {"id": "FY2025-cash-change", "period": "FY2025", "statement": "cash_flow", "metric": "cash_change", "expected": -1.761987, "source_id": "SRC-2025-A-CF", "page": 97},
+    {"id": "FY2025-parent-ni", "period": "FY2025", "statement": "income_statement", "metric": "net_income_parent", "expected": 0.201460, "source_id": "SRC-2025-A-IS", "page": 94}
+  ]
+}

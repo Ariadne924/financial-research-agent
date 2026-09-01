@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "company": "云南锗业",
+  "share_capital": 653120000,
+  "control": {
+    "type": "natural_person_controlled",
+    "actual_controllers": ["包文东", "吴开惠"],
+    "chain": "云南东兴实业集团有限公司持有临沧飞翔冶炼有限责任公司100%股权；二者合计直接持有上市公司20.01%。",
+    "state_controlled": false,
+    "evidence": {"path": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 82}
+  },
+  "snapshots": [
+    {
+      "period": "2025Q3", "as_of": "2025-09-30",
+      "source": {"path": "02_interim_reports/云南锗业_2025年三季度报告.pdf", "pages": [7, 8]},
+      "holders": [
+        {"name": "临沧飞翔冶炼有限责任公司", "shares": 89579232, "pct": 13.72, "category": "controlling_private", "basis": "报告标注境内非国有法人；控股股东", "pledged_shares": 36000000},
+        {"name": "云南东兴实业集团有限公司", "shares": 41079168, "pct": 6.29, "category": "concert_private", "basis": "报告标注境内非国有法人；持有临沧飞翔100%", "pledged_shares": 16000000},
+        {"name": "香港中央结算有限公司", "shares": 16427908, "pct": 2.52, "category": "northbound_proxy", "basis": "境外法人名义持有人；仅作为陆股通汇总代理"},
+        {"name": "云南省核工业二〇九地质大队（云南省核技术支持中心）", "shares": 8723758, "pct": 1.34, "category": "state_owned", "basis": "报告明确标注国有法人"},
+        {"name": "招商银行股份有限公司－南方中证1000交易型开放式指数证券投资基金", "shares": 4778600, "pct": 0.73, "category": "fund", "basis": "报告标注其他"},
+        {"name": "王爱军", "shares": 4298201, "pct": 0.66, "category": "individual", "basis": "报告标注境内自然人"},
+        {"name": "周德成", "shares": 3615800, "pct": 0.55, "category": "individual", "basis": "报告标注境内自然人"},
+        {"name": "招商银行股份有限公司－华夏中证1000交易型开放式指数证券投资基金", "shares": 2839441, "pct": 0.43, "category": "fund", "basis": "报告标注其他"},
+        {"name": "台州沃源私募基金管理有限公司－沃源林盛1号私募证券投资基金", "shares": 2678000, "pct": 0.41, "category": "fund", "basis": "报告标注其他"},
+        {"name": "秦皇岛宏兴钢铁集团有限公司", "shares": 2549900, "pct": 0.39, "category": "private_corporate", "basis": "报告标注境内非国有法人"}
+      ]
+    },
+    {
+      "period": "2025A", "as_of": "2025-12-31",
+      "source": {"path": "01_annual_reports/云南锗业_2025年年度报告.pdf", "pages": [81, 82]},
+      "holders": [
+        {"name": "临沧飞翔冶炼有限责任公司", "shares": 89579232, "pct": 13.72, "category": "controlling_private", "basis": "报告标注境内非国有法人；控股股东", "pledged_shares": 37000000},
+        {"name": "云南东兴实业集团有限公司", "shares": 41079168, "pct": 6.29, "category": "concert_private", "basis": "报告标注境内非国有法人；持有临沧飞翔100%", "pledged_shares": 6000000},
+        {"name": "香港中央结算有限公司", "shares": 22805247, "pct": 3.49, "category": "northbound_proxy", "basis": "境外法人名义持有人；仅作为陆股通汇总代理"},
+        {"name": "云南省核工业二〇九地质大队（云南省核技术支持中心）", "shares": 8400258, "pct": 1.29, "category": "state_owned", "basis": "报告明确标注国有法人"},
+        {"name": "招商银行股份有限公司－南方中证1000交易型开放式指数证券投资基金", "shares": 4798300, "pct": 0.73, "category": "fund", "basis": "报告标注其他"},
+        {"name": "王爱军", "shares": 3910101, "pct": 0.60, "category": "individual", "basis": "报告标注境内自然人"},
+        {"name": "周德成", "shares": 3615800, "pct": 0.55, "category": "individual", "basis": "报告标注境内自然人"},
+        {"name": "王光坤", "shares": 3156100, "pct": 0.48, "category": "individual", "basis": "报告标注境内自然人"},
+        {"name": "MORGAN STANLEY & CO.INTERNATIONAL PLC.", "shares": 3151455, "pct": 0.48, "category": "foreign_institution", "basis": "报告标注境外法人"},
+        {"name": "UBS AG", "shares": 3138625, "pct": 0.48, "category": "foreign_institution", "basis": "报告标注境外法人"}
+      ]
+    },
+    {
+      "period": "2026Q1", "as_of": "2026-03-31",
+      "source": {"path": "02_interim_reports/云南锗业_2026年一季度报告.pdf", "pages": [5, 6]},
+      "holders": [
+        {"name": "临沧飞翔冶炼有限责任公司", "shares": 89579232, "pct": 13.72, "category": "controlling_private", "basis": "报告标注境内非国有法人；控股股东", "pledged_shares": 33500000},
+        {"name": "云南东兴实业集团有限公司", "shares": 41079168, "pct": 6.29, "category": "concert_private", "basis": "报告标注境内非国有法人；持有临沧飞翔100%", "pledged_shares": 0},
+        {"name": "香港中央结算有限公司", "shares": 16981912, "pct": 2.60, "category": "northbound_proxy", "basis": "境外法人名义持有人；仅作为陆股通汇总代理"},
+        {"name": "云南省核工业二〇九地质大队（云南省核技术支持中心）", "shares": 8200258, "pct": 1.26, "category": "state_owned", "basis": "报告明确标注国有法人"},
+        {"name": "郑文宝", "shares": 4400000, "pct": 0.67, "category": "individual", "basis": "报告标注境内自然人"},
+        {"name": "王爱军", "shares": 3910101, "pct": 0.60, "category": "individual", "basis": "报告标注境内自然人"},
+        {"name": "赖春金", "shares": 3556447, "pct": 0.54, "category": "individual", "basis": "报告标注境内自然人"},
+        {"name": "UBS AG", "shares": 3016340, "pct": 0.46, "category": "foreign_institution", "basis": "报告标注境外法人"},
+        {"name": "中信银行股份有限公司－华夏中证细分有色金属产业主题交易型开放式指数证券投资基金", "shares": 2977920, "pct": 0.46, "category": "fund", "basis": "报告标注其他"},
+        {"name": "高盛国际－自有资金", "shares": 2632147, "pct": 0.40, "category": "foreign_institution", "basis": "报告标注境外法人"}
+      ]
+    }
+  ]
+}

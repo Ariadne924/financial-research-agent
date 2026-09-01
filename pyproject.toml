@@ -1,0 +1,38 @@
+[project]
+name = "financial-research-agent"
+version = "0.2.0"
+description = "Reproducible buy-side financial research agent"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "langgraph>=1.2,<1.3",
+  "numpy>=2.0,<2.4",
+  "openpyxl>=3.1,<4",
+  "pandas>=2.2,<3",
+  "pdfplumber>=0.11,<0.12",
+  "PyMuPDF>=1.24,<2",
+  "python-dotenv>=1.0,<2",
+  "requests>=2.31,<3",
+  "streamlit>=1.40,<2",
+  "plotly>=5.20,<8",
+  "pydantic>=2.9,<3",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = ["data/10_analysis_scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/test*.py" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.black]
+line-length = 100
+target-version = ["py311", "py312"]
+extend-exclude = "data/10_analysis_scripts"

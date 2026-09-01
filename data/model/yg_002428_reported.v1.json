@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "issuer": {"name": "云南锗业", "ticker": "002428.SZ", "currency": "CNY", "unit": "CNY_100m", "fiscal_year_end": "12-31"},
+  "sources": [
+    {"id": "SRC-2023-A-BS", "path": "01_annual_reports/云南锗业_2023年年度报告.pdf", "page": 99, "period": "FY2023", "statement": "balance_sheet", "evidence_label": "fact_source_reported", "confidence": "high"},
+    {"id": "SRC-2023-A-IS", "path": "01_annual_reports/云南锗业_2023年年度报告.pdf", "page": 103, "period": "FY2023", "statement": "income_statement", "evidence_label": "fact_source_reported", "confidence": "high"},
+    {"id": "SRC-2023-A-CF", "path": "01_annual_reports/云南锗业_2023年年度报告.pdf", "page": 107, "period": "FY2023", "statement": "cash_flow", "evidence_label": "fact_source_reported", "confidence": "high"},
+    {"id": "SRC-2025-A-BS", "path": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 89, "period": "FY2025", "statement": "balance_sheet", "evidence_label": "fact_source_reported", "confidence": "high"},
+    {"id": "SRC-2025-A-IS", "path": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 94, "period": "FY2025", "statement": "income_statement", "evidence_label": "fact_source_reported", "confidence": "high"},
+    {"id": "SRC-2025-A-CF", "path": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 97, "period": "FY2025", "statement": "cash_flow", "evidence_label": "fact_source_reported", "confidence": "high"},
+    {"id": "SRC-2025-A-SEG", "path": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 21, "period": "FY2025", "statement": "segments", "evidence_label": "fact_source_reported", "confidence": "high"}
+  ],
+  "historicals": {
+    "FY2023": {
+      "income_statement": {"revenue": 6.719768, "cogs": 5.449781, "opex": 1.304390, "interest": 0.261804, "taxes": -0.063073, "net_income": 0.095519, "net_income_parent": 0.069745, "shares": 6.5312, "source_id": "SRC-2023-A-IS"},
+      "balance_sheet": {"cash": 0.321837, "ar": 2.744226, "inventory": 4.683170, "other_current_assets": 1.377040, "ppe_net": 10.244554, "other_assets": 6.421634, "ap": 1.017439, "debt": 6.705358, "other_liabilities": 3.074311, "common_equity": 11.580221, "retained_earnings": 3.415131, "total_assets": 25.792460, "total_liabilities": 10.797108, "total_equity": 14.995352, "source_id": "SRC-2023-A-BS"},
+      "cash_flow": {"net_income": 0.095519, "cfo": -1.490390, "capex": 0.552465, "debt_draws": 5.197788, "debt_repayments": 3.646100, "dividends_and_interest": 0.249863, "cash_change": -0.479233, "ending_cash": 0.321837, "source_id": "SRC-2023-A-CF"}
+    },
+    "FY2024": {
+      "income_statement": {"revenue": 7.674019, "cogs": 5.488350, "opex": 1.670769, "interest": 0.349152, "taxes": 0.087234, "net_income": 0.480678, "net_income_parent": 0.530956, "shares": 6.5312, "source_id": "SRC-2025-A-IS"},
+      "balance_sheet": {"cash": 3.982271, "ar": 2.410549, "inventory": 6.913587, "other_current_assets": 2.603711, "ppe_net": 9.606114, "other_assets": 6.257869, "ap": 0.857681, "debt": 11.827026, "other_liabilities": 3.984957, "common_equity": 9.837198, "retained_earnings": 5.247239, "total_assets": 31.774101, "total_liabilities": 16.689664, "total_equity": 15.084437, "source_id": "SRC-2025-A-BS"},
+      "cash_flow": {"net_income": 0.480678, "cfo": -0.311715, "capex": 0.277355, "cash_flow_investing": -0.133921, "debt_draws": 8.167751, "debt_repayments": 6.472142, "dividends_and_interest": 0.454339, "cash_flow_financing": 4.092733, "cash_change": 3.660434, "ending_cash": 3.982271, "source_id": "SRC-2025-A-CF"},
+      "segments": {"traditional_materials": {"revenue": 6.828280, "gross_margin": 0.3064}, "compound_semiconductor": {"revenue": 0.845739, "gross_margin": 0.1109}}
+    },
+    "FY2025": {
+      "income_statement": {"revenue": 10.658812, "cogs": 8.407795, "opex": 1.779977, "interest": 0.608655, "taxes": -0.095183, "net_income": 0.248182, "net_income_parent": 0.201460, "shares": 6.5312, "source_id": "SRC-2025-A-IS"},
+      "balance_sheet": {"cash": 2.220284, "ar": 3.527222, "inventory": 8.285268, "other_current_assets": 3.611151, "ppe_net": 9.112803, "other_assets": 7.331572, "ap": 1.020800, "debt": 13.262819, "other_liabilities": 4.571178, "common_equity": 9.865763, "retained_earnings": 5.367739, "total_assets": 34.088300, "total_liabilities": 18.854797, "total_equity": 15.233502, "source_id": "SRC-2025-A-BS"},
+      "cash_flow": {"net_income": 0.248182, "cfo": -1.873480, "capex": 0.957803, "cash_flow_investing": -0.946921, "debt_draws": 7.785215, "debt_repayments": 7.416057, "dividends_and_interest": 0.576376, "cash_flow_financing": 1.057139, "cash_change": -1.761987, "ending_cash": 2.220284, "source_id": "SRC-2025-A-CF"},
+      "segments": {"traditional_materials": {"revenue": 9.185691, "gross_margin": 0.2064}, "compound_semiconductor": {"revenue": 1.473121, "gross_margin": 0.2410}}
+    }
+  },
+  "forecast": {
+    "periods": ["FY2026", "FY2027", "FY2028"],
+    "assumptions": {
+      "tax_rate": {"value": 0.15, "evidence_label": "assumption_inferred", "confidence": "low", "note": "2025税费受递延税影响，采用保守标准化税率"},
+      "opex_pct_revenue": {"value": 0.16, "evidence_label": "assumption_inferred", "confidence": "medium", "note": "接近2024-2025费用率"},
+      "interest_rate": {"value": 0.045, "evidence_label": "assumption_inferred", "confidence": "low"},
+      "capex_pct_revenue": {"value": 0.09, "evidence_label": "assumption_inferred", "confidence": "low"},
+      "depreciation_pct_beginning_ppe": {"value": 0.05, "evidence_label": "assumption_inferred", "confidence": "low"},
+      "dividend_payout": {"value": 0.0, "evidence_label": "assumption_inferred", "confidence": "low"}
+    },
+    "scenarios": {
+      "downside": {"traditional_growth": [0.00, 0.00, 0.00], "semiconductor_growth": [0.20, 0.15, 0.10], "traditional_margin": [0.18, 0.18, 0.19], "semiconductor_margin": [0.22, 0.24, 0.25]},
+      "base": {"traditional_growth": [0.05, 0.04, 0.03], "semiconductor_growth": [0.60, 0.45, 0.30], "traditional_margin": [0.21, 0.22, 0.23], "semiconductor_margin": [0.30, 0.35, 0.38]},
+      "upside": {"traditional_growth": [0.10, 0.08, 0.05], "semiconductor_growth": [1.00, 0.65, 0.40], "traditional_margin": [0.23, 0.24, 0.25], "semiconductor_margin": [0.38, 0.42, 0.45]}
+    }
+  }
+}
