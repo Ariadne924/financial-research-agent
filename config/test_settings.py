@@ -12,8 +12,9 @@ class SettingsTests(unittest.TestCase):
             root = Path(directory)
             settings = load_settings(environ={}, root=root)
 
-        self.assertEqual(settings.data_dir, root / "data")
-        self.assertEqual(settings.output_dir, root / "logs" / "output")
+        resolved_root = root.resolve()
+        self.assertEqual(settings.data_dir, resolved_root / "data")
+        self.assertEqual(settings.output_dir, resolved_root / "logs" / "output")
         self.assertEqual(settings.model_main, "deepseek-chat")
 
     def test_environment_can_override_runtime_parameters(self):

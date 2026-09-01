@@ -26,6 +26,15 @@ jobs:
         run: |
           python -m pip install -r requirements.lock
           python -m pip install -r requirements-dev.lock
+      - name: Build deterministic test artifacts
+        env:
+          DEEPSEEK_API_KEY: ""
+        run: |
+          python -m agent.pipeline
+          python -c "from pathlib import Path; from computation.three_statement_model import build_model_package; build_model_package(Path('data/model/yg_002428_reported.v1.json'), Path('logs/output/model_package'))"
+          python -m computation.valuation
+          python -m computation.dcf
+          python -m computation.memo
       - name: Run offline quality gate
         run: python -m tools.dev quality
 
