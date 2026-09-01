@@ -63,6 +63,9 @@ def main():
     metric_values = {item.value for item in at.metric}
     if "执行计划" not in agent_text or "deterministic_demo" not in metric_values:
         print("!!! 智能体计划或离线模式标记未渲染")
+        print("错误组件:", [item.value for item in at.error])
+        print("警告组件:", [item.value for item in at.warning])
+        print("指标值:", sorted(metric_values))
         return 1
     print("离线智能体计划、工具、核验与 manifest 正常")
     # 交互：切到带 PDF 来源的“订单承接”结论并渲染真实原页。

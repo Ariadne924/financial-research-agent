@@ -522,16 +522,24 @@ with tab_agent:
             live_sources = st.empty()
 
             def render_event(event):
-                state = presenter.observe(event)
-                live_progress.progress(state.percent, text=state.label)
-                live_status.write(f"{state.label} · `{event.stage}` · {event.status}")
-                if state.tools:
-                    live_tools.dataframe(
-                        pd.DataFrame(state.tools), width="stretch", hide_index=True
+                """Render best-effort telemetry without controlling agent success."""
+                try:
+                    state = presenter.observe(event)
+                    live_progress.progress(state.percent, text=state.label)
+                    live_status.write(
+                        f"{state.label} · `{event.stage}` · {event.status}"
                     )
-                if state.sources:
-                    live_sources.dataframe(
-                        pd.DataFrame(state.sources), width="stretch", hide_index=True
+                    if state.tools:
+                        live_tools.dataframe(
+                            pd.DataFrame(state.tools), width="stretch", hide_index=True
+                        )
+                    if state.sources:
+                        live_sources.dataframe(
+                            pd.DataFrame(state.sources), width="stretch", hide_index=True
+                        )
+                except Exception as exc:
+                    st.session_state["agent_telemetry_warning"] = (
+                        f"{type(exc).__name__}: {exc}"
                     )
 
             try:
@@ -553,6 +561,9 @@ with tab_agent:
             except Exception as exc:
                 live_status.update(label="研究运行异常", state="error", expanded=True)
                 st.error(f"智能体运行失败：{type(exc).__name__}: {exc}")
+
+            if st.session_state.get("agent_telemetry_warning"):
+                st.caption("实时进度展示已降级；研究结果与审计清单不受影响。")
 
     if "agent_result" in st.session_state:
         result = st.session_state["agent_result"]
