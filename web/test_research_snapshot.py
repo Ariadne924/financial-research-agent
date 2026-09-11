@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import json
 import tempfile
 import unittest
@@ -88,9 +87,7 @@ class ResearchSnapshotTests(unittest.TestCase):
         self.assertIn("估值结果", snapshot.readiness.missing)
 
     def test_invalid_optional_dcf_degrades_locally(self):
-        (self.out / "dcf.json").write_text(
-            '{"schema_version": 1}', encoding="utf-8"
-        )
+        (self.out / "dcf.json").write_text('{"schema_version": 1}', encoding="utf-8")
 
         snapshot = load_research_snapshot(self.out)
 

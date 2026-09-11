@@ -1,8 +1,9 @@
 """Curated authoritative-news read model with source allow-listing and deduplication."""
+
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 from config import settings

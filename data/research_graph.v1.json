@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "as_of": "2026-08-30",
+  "schema_version": 2,
+  "as_of": "2026-09-05",
   "company": "云南锗业（002428.SZ）",
   "evidence": [
     {
@@ -8,70 +8,181 @@
       "path": "01_annual_reports/云南锗业_2025年年度报告.pdf",
       "page": 7,
       "title": "2025 年报主要会计数据",
-      "reliability": "primary"
+      "reliability": "primary",
+      "publisher": "云南锗业",
+      "published_at": "2026-04-24",
+      "evidence_label": "fact_source_reported",
+      "confidence": "high",
+      "interest_status": "not_applicable"
     },
     {
       "id": "annual_2025_p20",
       "path": "01_annual_reports/云南锗业_2025年年度报告.pdf",
       "page": 20,
       "title": "2025 年报营业收入构成",
-      "reliability": "primary"
+      "reliability": "primary",
+      "publisher": "云南锗业",
+      "published_at": "2026-04-24",
+      "evidence_label": "fact_source_reported",
+      "confidence": "high",
+      "interest_status": "not_applicable"
     },
     {
       "id": "inp_contract_p1",
       "path": "03_announcements/日常经营重大合同（2026.8-2027.12）.pdf",
       "page": 1,
       "title": "磷化铟晶片衬底供货协议公告",
-      "reliability": "primary"
+      "reliability": "primary",
+      "publisher": "云南锗业",
+      "published_at": "2026-07-24",
+      "evidence_label": "fact_source_reported",
+      "confidence": "high",
+      "interest_status": "not_applicable"
     },
     {
       "id": "inp_expansion_p1",
       "path": "03_announcements/YG扩产公告（2026-4-3）.pdf",
       "page": 1,
       "title": "磷化铟衬底扩产公告",
-      "reliability": "primary"
+      "reliability": "primary",
+      "publisher": "云南锗业",
+      "published_at": "2026-04-03",
+      "evidence_label": "fact_source_reported",
+      "confidence": "high",
+      "interest_status": "not_applicable"
     },
     {
       "id": "inp_policy",
       "path": "07_policy/铟InP出口管制文件清单.md",
       "locator": "八、政策对云南锗业的影响",
       "title": "InP 出口管制影响",
-      "reliability": "curated"
+      "reliability": "curated",
+      "publisher": "项目研究组",
+      "published_at": "2026-08-30",
+      "evidence_label": "analyst_interpretation",
+      "confidence": "medium",
+      "interest_status": "not_applicable"
     },
     {
       "id": "germanium_policy",
       "path": "07_policy/锗出口管制政策时间线.md",
       "locator": "性质判断",
       "title": "锗出口管制性质",
-      "reliability": "curated"
+      "reliability": "curated",
+      "publisher": "项目研究组",
+      "published_at": "2026-08-30",
+      "evidence_label": "analyst_interpretation",
+      "confidence": "medium",
+      "interest_status": "not_applicable"
     },
     {
       "id": "inp_elasticity",
       "path": "08_golden_set/InP需求弹性分析.md",
       "locator": "〇、定量验证",
       "title": "InP 需求弹性定量验证",
-      "reliability": "golden_set"
+      "reliability": "golden_set",
+      "publisher": "项目研究组",
+      "published_at": "2026-08-30",
+      "evidence_label": "derived_calculation",
+      "confidence": "medium",
+      "interest_status": "not_applicable"
     },
     {
       "id": "inp_elasticity_expiry",
       "path": "08_golden_set/InP需求弹性分析.md",
       "locator": "三、弹性的",
       "title": "InP 弹性有效期",
-      "reliability": "golden_set"
+      "reliability": "golden_set",
+      "publisher": "项目研究组",
+      "published_at": "2026-08-30",
+      "evidence_label": "analyst_interpretation",
+      "confidence": "medium",
+      "interest_status": "not_applicable"
     },
     {
       "id": "reversal_2025",
       "path": "08_golden_set/云南锗业_2025收缩与2026反转逻辑.md",
       "locator": "一、2025 年利润收缩",
       "title": "2025 利润收缩驱动",
-      "reliability": "golden_set"
+      "reliability": "golden_set",
+      "publisher": "项目研究组",
+      "published_at": "2026-08-30",
+      "evidence_label": "analyst_interpretation",
+      "confidence": "medium",
+      "interest_status": "not_applicable"
     },
     {
       "id": "reversal_2026",
       "path": "08_golden_set/云南锗业_2025收缩与2026反转逻辑.md",
       "locator": "二、2026 年反转",
       "title": "2026 反转验证路径",
-      "reliability": "golden_set"
+      "reliability": "golden_set",
+      "publisher": "项目研究组",
+      "published_at": "2026-08-30",
+      "evidence_label": "analyst_interpretation",
+      "confidence": "medium",
+      "interest_status": "not_applicable"
+    },
+    {
+      "id": "usgs_2025_p2",
+      "path": "11_external_sources/usgs/USGS_MCS2025_germanium.pdf",
+      "page": 2,
+      "title": "USGS 2025 锗供需、出口与价格",
+      "reliability": "primary",
+      "publisher": "U.S. Geological Survey",
+      "published_at": "2025-01-31",
+      "evidence_label": "fact_source_reported",
+      "confidence": "high",
+      "interest_status": "not_applicable"
+    },
+    {
+      "id": "usgs_2026_p2",
+      "path": "11_external_sources/usgs/USGS_MCS2026_germanium.pdf",
+      "page": 2,
+      "title": "USGS 2026 锗供需、出口与价格",
+      "reliability": "primary",
+      "publisher": "U.S. Geological Survey",
+      "published_at": "2026-02-06",
+      "evidence_label": "fact_source_reported",
+      "confidence": "high",
+      "interest_status": "not_applicable"
+    },
+    {
+      "id": "mofcom_license_p1",
+      "path": "11_external_sources/mofcom/镓锗出口许可办事指南.pdf",
+      "page": 1,
+      "title": "镓、锗相关物项出口许可办事指南",
+      "reliability": "primary",
+      "publisher": "中华人民共和国商务部",
+      "published_at": "2024-01-31",
+      "evidence_label": "fact_source_reported",
+      "confidence": "high",
+      "interest_status": "not_applicable"
+    },
+    {
+      "id": "mofcom_list_p107",
+      "path": "11_external_sources/mofcom/两用物项出口管制清单_2024-51号.pdf",
+      "page": 107,
+      "title": "两用物项出口管制清单：锗相关物项",
+      "reliability": "primary",
+      "publisher": "商务部等四部门",
+      "published_at": "2024-11-15",
+      "evidence_label": "fact_source_reported",
+      "confidence": "high",
+      "interest_status": "not_applicable"
+    },
+    {
+      "id": "dongwu_2026_p16",
+      "path": "04_research_reports/东吴证券（6.9）.pdf",
+      "page": 16,
+      "title": "东吴证券研究报告免责声明",
+      "reliability": "secondary",
+      "publisher": "东吴证券",
+      "published_at": "2026-06-09",
+      "evidence_label": "analyst_interpretation",
+      "confidence": "medium",
+      "interest_status": "general_disclosure",
+      "interest_disclosure": "东吴证券及其关联机构可能持有报告所述公司证券并交易，也可能提供投资银行或其他服务；该一般性声明不证明存在针对云南锗业的具体利益关系。"
     }
   ],
   "nodes": [
@@ -81,7 +192,8 @@
       "kind": "policy",
       "x": 0.0,
       "y": 2.5,
-      "description": "锗与 InP 均为许可管理物项，影响国内外供给分布。"
+      "description": "锗与 InP 均为许可管理物项，影响国内外供给分布。",
+      "keywords": ["出口管制", "出口许可", "两用物项", "政策"]
     },
     {
       "id": "indium_input",
@@ -89,7 +201,8 @@
       "kind": "input",
       "x": 0.0,
       "y": 0.8,
-      "description": "InP 生产的关键原料，管制趋严可能抬高采购成本与不确定性。"
+      "description": "InP 生产的关键原料，管制趋严可能抬高采购成本与不确定性。",
+      "keywords": ["铟价", "高纯铟", "原料"]
     },
     {
       "id": "ai_optics",
@@ -97,7 +210,8 @@
       "kind": "demand",
       "x": 0.0,
       "y": -1.0,
-      "description": "800G/1.6T 升级推动 InP 激光器与衬底需求。"
+      "description": "800G/1.6T 升级推动 InP 激光器与衬底需求。",
+      "keywords": ["AI光模块", "800G", "1.6T", "下游需求"]
     },
     {
       "id": "infrared_substitution",
@@ -105,7 +219,17 @@
       "kind": "risk",
       "x": 0.0,
       "y": -2.6,
-      "description": "硫系玻璃替代压制传统红外锗需求。"
+      "description": "硫系玻璃替代压制传统红外锗需求。",
+      "keywords": ["替代材料", "硫系玻璃", "红外"]
+    },
+    {
+      "id": "global_ge_supply",
+      "label": "全球锗供给",
+      "kind": "supply",
+      "x": 0.0,
+      "y": 3.8,
+      "description": "全球精炼和再生数据有限，中国仍是主要生产和出口国。",
+      "keywords": ["全球供给", "供需", "USGS", "进口依赖"]
     },
     {
       "id": "domestic_ge_price",
@@ -113,7 +237,8 @@
       "kind": "market",
       "x": 1.35,
       "y": 2.0,
-      "description": "出口收缩可能造成国内库存与海外稀缺的价格分化。"
+      "description": "出口收缩可能造成国内库存与海外稀缺的价格分化。",
+      "keywords": ["锗价", "金属锗价格", "内外价差", "价格"]
     },
     {
       "id": "inp_business",
@@ -121,7 +246,8 @@
       "kind": "business",
       "x": 1.55,
       "y": -0.2,
-      "description": "公司化合物半导体材料的增长与利润弹性来源。"
+      "description": "公司化合物半导体材料的增长与利润弹性来源。",
+      "keywords": ["InP", "磷化铟", "化合物半导体", "衬底"]
     },
     {
       "id": "legacy_germanium",
@@ -129,7 +255,8 @@
       "kind": "business",
       "x": 1.55,
       "y": -2.4,
-      "description": "受国内锗价、红外需求和单位成本共同影响。"
+      "description": "受国内锗价、红外需求和单位成本共同影响。",
+      "keywords": ["锗产品", "传统锗", "材料级锗", "红外级锗"]
     },
     {
       "id": "signed_contract",
@@ -137,7 +264,8 @@
       "kind": "catalyst",
       "x": 2.85,
       "y": 1.1,
-      "description": "2026-08 至 2027-12 分批交付，为扩产消化提供订单证据。"
+      "description": "2026-08 至 2027-12 分批交付，为扩产消化提供订单证据。",
+      "keywords": ["重大合同", "订单", "供货协议", "客户"]
     },
     {
       "id": "yunnan_germanium",
@@ -145,7 +273,17 @@
       "kind": "company",
       "x": 3.2,
       "y": -0.8,
-      "description": "锗周期与 InP 成长双引擎，当前核心变量是 InP 兑现。"
+      "description": "锗周期与 InP 成长双引擎，当前核心变量是 InP 兑现。",
+      "keywords": ["002428", "公司", "盈利", "利润"]
+    },
+    {
+      "id": "broker_research",
+      "label": "券商预测与评级",
+      "kind": "source",
+      "x": 3.25,
+      "y": 2.9,
+      "description": "券商预测只作为外部对照；评级口径和一般性利益披露必须显式展示。",
+      "keywords": ["券商", "研报", "评级", "目标价", "利益相关"]
     },
     {
       "id": "valuation",
@@ -153,7 +291,8 @@
       "kind": "security",
       "x": 4.5,
       "y": -0.8,
-      "description": "市场已计入较乐观的中期 InP 放量预期。"
+      "description": "市场已计入较乐观的中期 InP 放量预期。",
+      "keywords": ["估值", "PE", "DCF", "目标价", "市场预期"]
     }
   ],
   "edges": [
@@ -164,8 +303,12 @@
       "label": "内外价差",
       "direction": "mixed",
       "thesis": "出口许可不等于简单利好；货留国内可能压制国内价，海外稀缺则推升外盘。",
+      "mechanism": "许可审批与最终用户审查改变出口数量和目的地结构，可能同时造成海外稀缺与国内供给滞留。",
       "monitoring": "国内区熔锗锭价、海外锗价、出口许可证与出口量",
-      "evidence_ids": ["germanium_policy", "reversal_2025"]
+      "affected_metrics": ["锗产品售价", "材料级锗收入", "毛利率"],
+      "confidence": "high",
+      "falsifier": "若出口数量、国内外价差及公司锗产品售价均未随许可政策变化，该传导应降级。",
+      "evidence_ids": ["mofcom_license_p1", "mofcom_list_p107", "usgs_2025_p2", "usgs_2026_p2"]
     },
     {
       "id": "ge_price_to_legacy",
@@ -174,7 +317,11 @@
       "label": "价格与吨利",
       "direction": "mixed",
       "thesis": "国内锗价和单位成本共同决定传统加工业务盈利，不能只看收入增长。",
+      "mechanism": "产品价格提升只有在原料、能源和加工成本增幅更低时才能转化为分部毛利。",
       "monitoring": "锗产品售价、单位成本、传统加工子公司利润",
+      "affected_metrics": ["材料级锗收入", "分部毛利率", "扣非净利润"],
+      "confidence": "medium",
+      "falsifier": "若锗价变化与公司产品售价、分部毛利率长期无关，该价格传导不成立。",
       "evidence_ids": ["reversal_2025", "annual_2025_p7"]
     },
     {
@@ -184,7 +331,11 @@
       "label": "需求替代",
       "direction": "negative",
       "thesis": "硫系玻璃渗透削弱红外用锗需求，是传统业务的结构性压力。",
+      "mechanism": "替代材料在部分红外场景渗透会减少锗镜片和光学元件需求。",
       "monitoring": "红外级锗产品销量、红外客户订单、替代材料渗透率",
+      "affected_metrics": ["红外级锗销量", "红外级锗收入", "产能利用率"],
+      "confidence": "low",
+      "falsifier": "若红外级锗销量和订单持续增长且替代材料未进入核心应用，该风险应下调。",
       "evidence_ids": ["reversal_2025"]
     },
     {
@@ -194,7 +345,11 @@
       "label": "海外供给收紧",
       "direction": "positive",
       "thesis": "InP 出口许可提高海外供给稀缺性，但实际受益仍取决于公司获证和交付。",
+      "mechanism": "磷化铟纳入许可管理后，合规供给的稀缺性可能改善定价，但审批也可能延迟出口交付。",
       "monitoring": "InP 出口许可、海外订单、境内外价格差",
+      "affected_metrics": ["化合物半导体售价", "出口收入", "应收账款"],
+      "confidence": "medium",
+      "falsifier": "若公司无出口收入或许可变化未影响售价和交付节奏，该传导不适用。",
       "evidence_ids": ["inp_policy"]
     },
     {
@@ -204,7 +359,11 @@
       "label": "原料约束",
       "direction": "negative",
       "thesis": "高纯铟采购成本与供应确定性是 InP 放量的反向验证条件。",
+      "mechanism": "铟原料成本上升或供货不稳定会压缩晶片毛利并限制产线爬坡。",
       "monitoring": "高纯铟采购价、库存天数、InP 分部毛利率",
+      "affected_metrics": ["单位成本", "化合物半导体毛利率", "存货"],
+      "confidence": "medium",
+      "falsifier": "若原料采购价格上升时分部毛利率和产量仍稳定，该约束应下调。",
       "evidence_ids": ["inp_policy", "reversal_2026"]
     },
     {
@@ -214,7 +373,11 @@
       "label": "需求拉动",
       "direction": "positive",
       "thesis": "AI 光模块升级带来价量齐升，短期 InP 需求价格弹性较低。",
+      "mechanism": "高速光模块升级增加激光器与探测器需求，进而增加上游磷化铟衬底采购。",
       "monitoring": "InP 衬底销量与单价、800G/1.6T 出货、2028 后替代路线",
+      "affected_metrics": ["InP销量", "化合物半导体收入", "毛利率"],
+      "confidence": "medium",
+      "falsifier": "若光模块出货增长而公司InP销量、售价或订单未改善，该映射需要重估。",
       "evidence_ids": ["inp_elasticity", "inp_elasticity_expiry"]
     },
     {
@@ -224,7 +387,11 @@
       "label": "订单承接",
       "direction": "positive",
       "thesis": "合同为扩产消化提供验证，但收入与利润仍取决于分批交付、验收和成本。",
+      "mechanism": "已签合同提升收入能见度，但只有完成交付、验收和回款后才能转化为利润及现金流。",
       "monitoring": "季度交付量、合同负债、回款、扩产进度",
+      "affected_metrics": ["营业收入", "合同负债", "经营现金流"],
+      "confidence": "high",
+      "falsifier": "若合同取消、延期、验收失败或回款明显滞后，订单兑现链条被削弱。",
       "evidence_ids": ["inp_contract_p1", "inp_expansion_p1"]
     },
     {
@@ -234,7 +401,11 @@
       "label": "利润引擎切换",
       "direction": "positive",
       "thesis": "2026 反转核心是利润引擎从国内锗价切换到 InP 放量。",
+      "mechanism": "化合物半导体收入占比和毛利提升能够改善产品结构并带动公司扣非盈利。",
       "monitoring": "化合物半导体收入占比、毛利率、经营现金流",
+      "affected_metrics": ["营业收入", "毛利率", "扣非净利润", "经营现金流"],
+      "confidence": "medium",
+      "falsifier": "若InP收入增长但扣非利润和经营现金流未改善，利润引擎切换尚未成立。",
       "evidence_ids": ["annual_2025_p20", "reversal_2026"]
     },
     {
@@ -244,7 +415,11 @@
       "label": "周期拖累",
       "direction": "negative",
       "thesis": "传统锗加工若持续亏损，会抵消 InP 增量利润。",
+      "mechanism": "传统材料业务的低毛利或亏损会吞噬高增长业务贡献，形成合并报表层面的利润抵销。",
       "monitoring": "传统加工子公司利润、扣非净利、经营现金流",
+      "affected_metrics": ["归母净利润", "扣非净利润", "经营现金流"],
+      "confidence": "medium",
+      "falsifier": "若传统锗加工毛利率转正并持续改善，则该拖累应下调。",
       "evidence_ids": ["annual_2025_p7", "reversal_2025"]
     },
     {
@@ -254,8 +429,40 @@
       "label": "预期兑现",
       "direction": "mixed",
       "thesis": "基本面改善不等于证券吸引力提升；现价需要中期 InP 盈利兑现支撑。",
+      "mechanism": "实际盈利改变EPS，市场预期与风险偏好共同决定PE；二者乘积决定相对估值结果。",
       "monitoring": "2026–2028 盈利预测、目标价隐含 PE、实际与一致预期差",
+      "affected_metrics": ["EPS", "PE", "DCF每股价值"],
+      "confidence": "high",
+      "falsifier": "若盈利持续超出市场隐含路径并使PE自然下降，估值兑现风险应下调。",
       "evidence_ids": ["reversal_2026", "annual_2025_p7"]
+    },
+    {
+      "id": "global_supply_to_ge_price",
+      "source": "global_ge_supply",
+      "target": "domestic_ge_price",
+      "label": "供给集中与价格弹性",
+      "direction": "positive",
+      "thesis": "全球可核验供给有限且中国仍是主要生产国，出口收缩阶段海外价格弹性可能放大。",
+      "mechanism": "供给集中、替代供给建设周期和贸易流变化共同压缩可即时交付的海外现货。",
+      "monitoring": "USGS年度价格、美国进口量、中国出口量、海外新增回收产能",
+      "affected_metrics": ["海外锗价", "出口量", "材料级锗售价"],
+      "confidence": "high",
+      "falsifier": "若海外新增供给快速投产并使进口量恢复、价格回落，该供给弹性应下调。",
+      "evidence_ids": ["usgs_2025_p2", "usgs_2026_p2"]
+    },
+    {
+      "id": "broker_to_valuation",
+      "source": "broker_research",
+      "target": "valuation",
+      "label": "外部预测交叉验证",
+      "direction": "mixed",
+      "thesis": "券商盈利预测与评级可作为外部对照，但不能替代财报事实和系统自主估值。",
+      "mechanism": "预测假设、评级基准和一般性潜在利益关系均可能影响目标价与评级的独立性和可比性。",
+      "monitoring": "预测假设差异、评级调整、实际业绩偏差、免责声明变化",
+      "affected_metrics": ["一致预期", "目标价", "预测PE"],
+      "confidence": "high",
+      "falsifier": "若多家独立来源、系统自主模型和后续实际业绩持续一致，该来源风险可降低。",
+      "evidence_ids": ["dongwu_2026_p16"]
     }
   ]
 }

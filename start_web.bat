@@ -8,8 +8,9 @@ echo.
 echo  正在启动，稍等几秒...
 echo  启动后会自动打开浏览器；如果没自动开，
 echo  本机访问： http://localhost:8506
-echo  校园网访问：启动后查看终端显示的 Network URL，
-echo  当前示例为：http://10.70.63.107:8506
+echo  校园网访问： http://10.70.141.63:8506
+echo  如果组员无法访问，请先以管理员身份运行：
+echo  powershell -ExecutionPolicy Bypass -File scripts\enable_lan_access.ps1
 echo  仅把校园网地址发给可信组员，不要暴露到公网。
 echo.
 echo  关闭窗口 = 停止服务

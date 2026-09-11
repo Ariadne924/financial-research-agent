@@ -83,9 +83,7 @@ class SelfVerificationTests(unittest.TestCase):
         self.assertTrue(2 <= len(dcf_result.self_verification) <= 4)
         self.assertTrue(2 <= len(comparable_result.self_verification) <= 4)
         self.assertTrue(all(item.passed for item in dcf_result.self_verification))
-        self.assertTrue(
-            all(item.passed for item in comparable_result.self_verification)
-        )
+        self.assertTrue(all(item.passed for item in comparable_result.self_verification))
 
 
 if __name__ == "__main__":

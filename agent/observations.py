@@ -53,6 +53,18 @@ def compact_tool_observation(result: ToolResult) -> dict[str, Any]:
             }
             for item in result.evidence[:12]
         ],
+        "facts": [
+            {
+                "fact_id": item.fact_id,
+                "text": item.text,
+                "evidence_ids": list(item.evidence_ids),
+                "metric_id": item.metric_id,
+                "period_end": item.period_end,
+                "period_type": item.period_type,
+                "consolidation_scope": item.consolidation_scope,
+            }
+            for item in result.facts[:12]
+        ],
         "error": result.error,
         "duration_ms": result.duration_ms,
     }

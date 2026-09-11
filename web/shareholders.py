@@ -1,10 +1,9 @@
-# -*- coding: utf-8 -*-
 """Validated shareholder time series and transparent pledge-risk semantics."""
-from dataclasses import dataclass
+
 import json
-from pathlib import Path
 import re
-from typing import Optional, Tuple
+from dataclasses import dataclass
+from pathlib import Path
 
 from web.evidence import Claim, EvidenceRef
 
@@ -28,8 +27,8 @@ class ShareholderSnapshot:
     period: str
     as_of: str
     source_path: str
-    source_pages: Tuple[int, ...]
-    holders: Tuple[Holder, ...]
+    source_pages: tuple[int, ...]
+    holders: tuple[Holder, ...]
     share_capital: int
 
 
@@ -37,10 +36,10 @@ class ShareholderSnapshot:
 class HolderChange:
     name: str
     status: str
-    starting_shares: Optional[int]
-    ending_shares: Optional[int]
-    share_change: Optional[int]
-    pct_point_change: Optional[float]
+    starting_shares: int | None
+    ending_shares: int | None
+    share_change: int | None
+    pct_point_change: float | None
 
 
 def normalize_holder_name(name: str) -> str:
@@ -51,7 +50,7 @@ def classify_holder(holder: Holder) -> str:
     return holder.category
 
 
-def load_shareholder_series(path: Path) -> Tuple[ShareholderSnapshot, ...]:
+def load_shareholder_series(path: Path) -> tuple[ShareholderSnapshot, ...]:
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
     if payload.get("schema_version") != 1:
         raise ShareholderContractError("不支持的股东数据版本。")
@@ -61,11 +60,22 @@ def load_shareholder_series(path: Path) -> Tuple[ShareholderSnapshot, ...]:
         holders = tuple(Holder(**item) for item in raw["holders"])
         if len({normalize_holder_name(item.name) for item in holders}) != len(holders):
             raise ShareholderContractError(f"{raw['period']} 存在重复股东。")
-        snapshots.append(ShareholderSnapshot(raw["period"], raw["as_of"], raw["source"]["path"], tuple(raw["source"]["pages"]), holders, capital))
+        snapshots.append(
+            ShareholderSnapshot(
+                raw["period"],
+                raw["as_of"],
+                raw["source"]["path"],
+                tuple(raw["source"]["pages"]),
+                holders,
+                capital,
+            )
+        )
     return tuple(snapshots)
 
 
-def diff_snapshots(previous: ShareholderSnapshot, current: ShareholderSnapshot) -> Tuple[HolderChange, ...]:
+def diff_snapshots(
+    previous: ShareholderSnapshot, current: ShareholderSnapshot
+) -> tuple[HolderChange, ...]:
     before = {normalize_holder_name(item.name): item for item in previous.holders}
     after = {normalize_holder_name(item.name): item for item in current.holders}
     changes = []
@@ -74,11 +84,17 @@ def diff_snapshots(previous: ShareholderSnapshot, current: ShareholderSnapshot) 
         if old and new:
             delta = new.shares - old.shares
             status = "unchanged" if delta == 0 else ("increased" if delta > 0 else "decreased")
-            changes.append(HolderChange(new.name, status, old.shares, new.shares, delta, round(new.pct - old.pct, 2)))
+            changes.append(
+                HolderChange(
+                    new.name, status, old.shares, new.shares, delta, round(new.pct - old.pct, 2)
+                )
+            )
         elif new:
             changes.append(HolderChange(new.name, "new_to_top_ten", None, new.shares, None, None))
         else:
-            changes.append(HolderChange(old.name, "out_of_top_ten_unknown", old.shares, None, None, None))
+            changes.append(
+                HolderChange(old.name, "out_of_top_ten_unknown", old.shares, None, None, None)
+            )
     return tuple(changes)
 
 
@@ -96,11 +112,19 @@ def snapshot_metrics(snapshot: ShareholderSnapshot) -> dict:
 
 def pledge_exposure(snapshot: ShareholderSnapshot) -> dict:
     controller = next(item for item in snapshot.holders if item.category == "controlling_private")
-    group = [item for item in snapshot.holders if item.category in {"controlling_private", "concert_private"}]
+    group = [
+        item
+        for item in snapshot.holders
+        if item.category in {"controlling_private", "concert_private"}
+    ]
     group_pledged = sum(item.pledged_shares for item in group)
     controller_pct = controller.pledged_shares / controller.shares * 100
     total_pct = group_pledged / snapshot.share_capital * 100
-    level = "high" if controller_pct >= 50 or total_pct >= 10 else ("medium" if controller_pct >= 30 or total_pct >= 5 else "low")
+    level = (
+        "high"
+        if controller_pct >= 50 or total_pct >= 10
+        else ("medium" if controller_pct >= 30 or total_pct >= 5 else "low")
+    )
     return {
         "controlling_holder_pledged_shares": controller.pledged_shares,
         "controlling_holder_pledged_pct": round(controller_pct, 1),
@@ -120,7 +144,7 @@ def snapshot_evidence(snapshot: ShareholderSnapshot) -> EvidenceRef:
     )
 
 
-def shareholder_claims(snapshot: ShareholderSnapshot) -> Tuple[Claim, ...]:
+def shareholder_claims(snapshot: ShareholderSnapshot) -> tuple[Claim, ...]:
     metrics, pledge = snapshot_metrics(snapshot), pledge_exposure(snapshot)
     evidence_id = f"shareholders_{snapshot.period}"
     return (

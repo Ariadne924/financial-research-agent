@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """核心引擎 pipeline：解析 → 提取 → 计算 → 输出 + 溯源日志。
 
 运行方式（在项目根目录）：
@@ -15,10 +14,11 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from config import settings
-from tools.pdf_parser import parse_pdf
-from tools import financial_extractor
 from computation import financial_calc
+from computation.ml_benchmark import run_project_risk_benchmark
+from config import settings
+from tools import financial_extractor
+from tools.pdf_parser import parse_pdf
 
 # 市场一致预期（元），来自 08_golden_set 手动分析笔记（事实，来源可溯源）
 # 2025 年：华泰年报点评预期归母净利 0.86 亿（实际 2014.60 万，远低）
@@ -148,10 +148,24 @@ def run_all() -> dict:
     cons_path = out_dir / "consolidated.json"
     cons_path.write_text(json.dumps(consolidated, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    benchmark_path = out_dir / "risk_model_benchmark.json"
+    benchmark = run_project_risk_benchmark(cons_path, benchmark_path)
+    trace.log(
+        "model_benchmark",
+        status=benchmark.status,
+        sample_count=benchmark.sample_count,
+        promotion_allowed=benchmark.promotion.allowed,
+        output=str(benchmark_path),
+    )
+
     summary_path = out_dir / "summary.md"
     summary_path.write_text(_to_markdown(consolidated), encoding="utf-8")
     trace.log(
-        "run_all_end", reports=len(results), trace_path=str(trace_path), consolidated=str(cons_path)
+        "run_all_end",
+        reports=len(results),
+        trace_path=str(trace_path),
+        consolidated=str(cons_path),
+        model_benchmark=str(benchmark_path),
     )
     trace.save(settings.LOGS_DIR)
 
@@ -181,8 +195,8 @@ def _to_markdown(consolidated: dict) -> str:
         f = r["headline_fields"]
         c = r["calc"]
 
-        def g(key, value):
-            return c.get(key, {}).get(value)
+        def g(key, value, current_calc=c):
+            return current_calc.get(key, {}).get(value)
 
         lines.append(
             f"| {r['year']} | {_fmt(f.get('revenue', {}).get('value'))} "

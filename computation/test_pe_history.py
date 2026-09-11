@@ -1,6 +1,6 @@
 import unittest
 
-from computation.pe_history import build_pe_history
+from computation.pe_history import build_pe_history, normalize_pe_history_view
 
 
 class PeHistoryTest(unittest.TestCase):
@@ -18,6 +18,12 @@ class PeHistoryTest(unittest.TestCase):
         self.assertEqual(result["valid_sample_count"], 3)
         self.assertEqual(result["excluded_sample_count"], 2)
         self.assertEqual(result["available_period"]["percentile"], 100.0)
+        self.assertEqual(result["available_period"]["arithmetic_mean"], 20.0)
+        self.assertEqual(
+            result["available_period"]["winsorized_arithmetic_mean"],
+            20.0,
+        )
+        self.assertEqual(result["reference_pe_method"], "winsorized_mean_5_95")
         self.assertFalse(result["windows"]["3y"]["available"])
 
     def test_percentile_is_as_of_latest_date_not_a_future_observation(self):
@@ -29,6 +35,21 @@ class PeHistoryTest(unittest.TestCase):
         result = build_pe_history(rows, source="fixture")
         self.assertEqual(result["as_of"], "2024-01-03")
         self.assertEqual(result["available_period"]["percentile"], 100.0)
+
+    def test_legacy_cached_view_is_upgraded_without_key_error(self):
+        legacy = {
+            "current_pe_ttm": 30.0,
+            "available_period": {
+                "median": 20.0,
+                "percentile": 75.0,
+            },
+        }
+
+        upgraded = normalize_pe_history_view(legacy)
+
+        self.assertEqual(upgraded["reference_pe_mean"], 20.0)
+        self.assertEqual(upgraded["reference_pe_method"], "legacy_median_fallback")
+        self.assertEqual(upgraded["available_period"]["arithmetic_mean"], 20.0)
 
 
 if __name__ == "__main__":

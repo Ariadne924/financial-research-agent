@@ -1,18 +1,15 @@
-# -*- coding: utf-8 -*-
 """财务计算模块：同比/环比、通胀调整、达预期判断。
 
 纯计算，无 LLM 依赖，可离线复现。所有函数返回结构化结果，标注公式与标签
 （事实/推论/观点），供溯源日志与报告使用。
 """
 
-from typing import Dict, Optional
+from financial_core.calculations import year_over_year_growth
 
-from agent.calc_tools import year_over_year_growth
-
-Num = Optional[float]
+Num = float | None
 
 
-def pct_change(curr: Num, prev: Num) -> Dict:
+def pct_change(curr: Num, prev: Num) -> dict:
     """同比/环比增长率（%）。prev 为 0 或缺失时返回 None。"""
     formula = f"({curr} - {prev}) / |{prev}| * 100"
     if curr is None or prev is None or prev == 0:
@@ -24,7 +21,7 @@ def pct_change(curr: Num, prev: Num) -> Dict:
     }
 
 
-def inflation_adjusted_growth(nominal_pct: Num, cpi_pct: Num) -> Dict:
+def inflation_adjusted_growth(nominal_pct: Num, cpi_pct: Num) -> dict:
     """通胀调整后的实际增长（费雪近似）：实际 ≈ 名义 - CPI。"""
     formula = f"{nominal_pct} - {cpi_pct}"
     if nominal_pct is None or cpi_pct is None:
@@ -38,7 +35,7 @@ def beat_expectation(
     tolerance_pct: float = 5.0,
     actual_source: str = "",
     expected_source: str = "",
-) -> Dict:
+) -> dict:
     """达预期判断：|偏差| <= tolerance% 符合预期；actual>expected 为超预期；否则低于预期。
 
     actual 与 expected 来自不同材料（财报=事实、市场预期=事实），
@@ -66,7 +63,7 @@ def beat_expectation(
     }
 
 
-def calc_summary(fields: Dict, cpi_pct: Num = None, expected: Dict = None) -> Dict:
+def calc_summary(fields: dict, cpi_pct: Num = None, expected: dict = None) -> dict:
     """对头部财务字段批量计算：同比、通胀调整实际增长、达预期。"""
     out = {}
     for key in ("revenue", "net_profit_attr", "net_profit_deducted", "op_cash_flow"):

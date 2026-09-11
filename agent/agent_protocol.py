@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from abc import ABC, abstractmethod
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from numbers import Number
-import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from agent.calc_tools import discounted_cash_flow_present_value
 
 
-class ReasoningScenario(str, Enum):
+class ReasoningScenario(StrEnum):
     """Four levels of financial-reasoning complexity."""
 
     DIRECT_LOOKUP = "A"
@@ -30,6 +30,7 @@ class EvidenceRef(BaseModel):
     document: str
     location: str
     value: str | None = None
+    sha256: str | None = Field(default=None, pattern=r"^[0-9a-fA-F]{64}$")
 
 
 class CalculationRef(BaseModel):
@@ -120,9 +121,7 @@ class AgentResult(BaseModel):
         }
         signals: dict[str, float] = {"evidence_coverage": evidence_score}
         if self.reasoning_scenario is not None:
-            signals["reasoning_complexity"] = complexity_scores[
-                self.reasoning_scenario
-            ]
+            signals["reasoning_complexity"] = complexity_scores[self.reasoning_scenario]
         if self.self_verification:
             signals["self_verification"] = sum(
                 item.passed for item in self.self_verification
@@ -135,9 +134,7 @@ class AgentResult(BaseModel):
         total_weight = sum(configured[name] for name in signals)
         if total_weight <= 0:
             raise ValueError("applicable confidence weights must sum above zero")
-        score = sum(
-            signals[name] * configured[name] for name in signals
-        ) / total_weight
+        score = sum(signals[name] * configured[name] for name in signals) / total_weight
         self.confidence = round(score, 6)
         review_warning = "[置信度分级] 置信度低于阈值，建议人工复核。"
         if self.confidence < threshold and review_warning not in self.warnings:
@@ -230,9 +227,7 @@ class BaseAgent(ABC):
         missing = [item for item in required if item not in used_locations]
         if not missing:
             return
-        result.warnings.append(
-            f"[证据覆盖率核验] 声明需要但未在结果中引用的证据: {missing}"
-        )
+        result.warnings.append(f"[证据覆盖率核验] 声明需要但未在结果中引用的证据: {missing}")
         if result.reasoning_scenario in (
             ReasoningScenario.BIVARIATE,
             ReasoningScenario.MULTIVARIATE,
@@ -244,39 +239,29 @@ class BaseAgent(ABC):
         covered_paths: set[str] = set()
         for calculation in result.calculations:
             if not calculation.function.startswith("agent.calc_tools."):
-                result.warnings.append(
-                    "[数值计算证明] 非允许计算函数：" + calculation.function
-                )
+                result.warnings.append("[数值计算证明] 非允许计算函数：" + calculation.function)
                 continue
             try:
-                answer_value = _resolve_answer_path(
-                    result.answer, calculation.answer_path
-                )
+                answer_value = _resolve_answer_path(result.answer, calculation.answer_path)
             except (KeyError, IndexError, TypeError):
                 result.warnings.append(
-                    "[数值计算证明] answer_path 不存在："
-                    + calculation.answer_path
+                    "[数值计算证明] answer_path 不存在：" + calculation.answer_path
                 )
                 continue
             if answer_value != calculation.result:
                 result.warnings.append(
-                    "[数值计算证明] 计算结果与 answer 不一致："
-                    + calculation.answer_path
+                    "[数值计算证明] 计算结果与 answer 不一致：" + calculation.answer_path
                 )
                 continue
             prefix = calculation.answer_path
             covered_paths.update(
                 path
                 for path in numeric_paths
-                if path == prefix
-                or path.startswith(prefix + ".")
-                or path.startswith(prefix + "[")
+                if path == prefix or path.startswith(prefix + ".") or path.startswith(prefix + "[")
             )
         missing = sorted(numeric_paths - covered_paths)
         if missing:
-            result.warnings.append(
-                f"[数值计算证明] 未绑定确定性计算的 answer 数值字段: {missing}"
-            )
+            result.warnings.append(f"[数值计算证明] 未绑定确定性计算的 answer 数值字段: {missing}")
             self._degrade(result)
 
 

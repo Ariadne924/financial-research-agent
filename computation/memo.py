@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """报告生成【选题6 · 买方投资备忘录】。
 
 设计：
@@ -13,7 +12,6 @@
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Dict
 
 from config import settings
 from tools import llm_client
@@ -28,7 +26,7 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def build_fact_base() -> Dict:
+def build_fact_base() -> dict:
     """从 consolidated / valuation / 机构预测 / golden set 组装事实库（全部标来源）。"""
     consolidated = load_json(OUT / "consolidated.json")
     val = load_json(OUT / "valuation.json")
@@ -149,7 +147,7 @@ def _yi(v):
     return f"{v / 1e8:.2f} 亿" if abs(v) >= 1e8 else f"{v / 1e4:.0f} 万"
 
 
-def render_fact_sections(fb: Dict) -> str:
+def render_fact_sections(fb: dict) -> str:
     fs = fb["financials_2025"]
     m = []
     m.append("## 一、事实依据")
@@ -204,7 +202,7 @@ NARRATIVE_SYSTEM = """你是买方投研分析师，撰写云南锗业（002428�
 5. 输出纯 Markdown，分三个小节，标题用 ###。"""
 
 
-def llm_narrative(fb: Dict) -> Dict:
+def llm_narrative(fb: dict) -> dict:
     """DeepSeek 起草投资逻辑 / 反向验证 / 持续跟踪指标。"""
     fact_dump = json.dumps(
         {
@@ -263,7 +261,7 @@ FALLBACK_NARRATIVE = """### 2.1 投资逻辑
 # ---------------- 组装 ----------------
 
 
-def assemble_memo(use_llm: bool = True) -> Dict:
+def assemble_memo(use_llm: bool = True) -> dict:
     fb = build_fact_base()
     facts_md = render_fact_sections(fb)
     narrative = llm_narrative(fb) if use_llm else FALLBACK_NARRATIVE
@@ -280,7 +278,7 @@ def assemble_memo(use_llm: bool = True) -> Dict:
 
     memo_md = f"""# 买方投资备忘录 · 云南锗业（002428）
 
-> {fb['meta']['generated_at']}　|　{fb['meta']['company']}　|　数据口径：{fb['meta']['data_as_of']}
+> {fb["meta"]["generated_at"]}　|　{fb["meta"]["company"]}　|　数据口径：{fb["meta"]["data_as_of"]}
 > 本备忘录由智能体自动生成：事实部分基于受控语料结构化抽取（可溯源），分析部分由 DeepSeek 基于事实库起草，全部标注【事实/推论/观点】。
 
 {facts_md}

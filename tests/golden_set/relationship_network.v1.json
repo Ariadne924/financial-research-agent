@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "dataset_id": "yunnan-germanium-relationship-network-v1",
+  "cases": [
+    {
+      "id": "yg-export-control-valuation",
+      "issuer": "云南锗业",
+      "ticker": "002428.SZ",
+      "intent": "出口管制经锗供给与公司盈利传导至估值",
+      "question_variants": [
+        "出口管制如何通过产业链传导到云南锗业估值？",
+        "分析锗出口许可对002428盈利和估值的传导关系",
+        "云南锗业会怎样受到出口管制、锗价和下游估值的连续影响？"
+      ],
+      "expected_domain": "产业链分析",
+      "expected_tools": ["read_research_snapshot", "read_relationship_network"],
+      "expected_edges": ["controls_to_ge_price", "ge_price_to_legacy", "legacy_to_company", "company_to_valuation"],
+      "required_evidence_ids": ["mofcom_license_p1", "mofcom_list_p107", "usgs_2025_p2", "usgs_2026_p2"],
+      "expected_source_disclosure": false,
+      "sources": [
+        {"file": "11_external_sources/mofcom/镓锗出口许可办事指南.pdf", "page": 1, "fields": ["出口许可"]},
+        {"file": "11_external_sources/mofcom/两用物项出口管制清单_2024-51号.pdf", "page": 107, "fields": ["锗相关受控物项"]},
+        {"file": "11_external_sources/usgs/USGS_MCS2025_germanium.pdf", "page": 2, "fields": ["出口量", "价格"]},
+        {"file": "11_external_sources/usgs/USGS_MCS2026_germanium.pdf", "page": 2, "fields": ["出口量", "价格"]}
+      ]
+    },
+    {
+      "id": "yg-global-supply-profit",
+      "issuer": "云南锗业",
+      "ticker": "002428.SZ",
+      "intent": "全球锗供给经价格传导到传统锗业务与公司盈利",
+      "question_variants": [
+        "全球锗供需变化如何沿产业链影响云南锗业盈利？",
+        "请梳理USGS锗供给数据到002428利润的传导路径",
+        "锗价和全球供给对云南锗业传统锗业务有什么产业链影响？"
+      ],
+      "expected_domain": "产业链分析",
+      "expected_tools": ["read_research_snapshot", "read_relationship_network"],
+      "expected_edges": ["global_supply_to_ge_price", "ge_price_to_legacy", "legacy_to_company"],
+      "required_evidence_ids": ["usgs_2025_p2", "usgs_2026_p2"],
+      "expected_source_disclosure": false,
+      "sources": [
+        {"file": "11_external_sources/usgs/USGS_MCS2025_germanium.pdf", "page": 2, "fields": ["全球生产", "出口", "价格"]},
+        {"file": "11_external_sources/usgs/USGS_MCS2026_germanium.pdf", "page": 2, "fields": ["进口", "出口", "价格"]}
+      ]
+    },
+    {
+      "id": "yg-inp-contract-profit",
+      "issuer": "云南锗业",
+      "ticker": "002428.SZ",
+      "intent": "磷化铟合同经产能兑现传导到公司利润",
+      "question_variants": [
+        "磷化铟重大合同如何沿产业链传导到云南锗业利润？",
+        "分析002428的InP订单、衬底业务和盈利之间的传导关系",
+        "云南锗业磷化铟供货协议对公司利润的产业链影响是什么？"
+      ],
+      "expected_domain": "产业链分析",
+      "expected_tools": ["read_research_snapshot", "read_relationship_network"],
+      "expected_edges": ["contract_to_inp", "inp_to_company"],
+      "required_evidence_ids": ["inp_contract_p1", "annual_2025_p20"],
+      "expected_source_disclosure": false,
+      "sources": [
+        {"file": "03_announcements/日常经营重大合同（2026.8-2027.12）.pdf", "page": 1, "fields": ["合同金额", "履行期间"]},
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 20, "fields": ["业务构成"]}
+      ]
+    },
+    {
+      "id": "yg-broker-source-risk",
+      "issuer": "云南锗业",
+      "ticker": "002428.SZ",
+      "intent": "券商评级与利益披露作为来源风险而非事实结论",
+      "question_variants": [
+        "云南锗业的券商利益相关会不会造成评级偏差风险？",
+        "评估002428研报评级的来源风险和利益相关披露",
+        "券商预测是否可能影响云南锗业估值判断，请给出风险提示"
+      ],
+      "expected_domain": "风险分析",
+      "expected_tools": ["read_research_snapshot", "read_relationship_network", "read_risk_register"],
+      "expected_edges": ["broker_to_valuation"],
+      "required_evidence_ids": ["dongwu_2026_p16"],
+      "expected_source_disclosure": true,
+      "sources": [
+        {"file": "04_research_reports/东吴证券（6.9）.pdf", "page": 16, "fields": ["一般利益披露", "免责声明"]}
+      ]
+    }
+  ]
+}

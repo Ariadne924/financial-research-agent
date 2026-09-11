@@ -46,6 +46,13 @@ if ($UpgradeLocks) {
     if ($LASTEXITCODE -ne 0) { throw "运行时锁文件升级失败。" }
     & $VenvPython -m piptools compile requirements-dev.in -o requirements-dev.lock --strip-extras --generate-hashes --allow-unsafe
     if ($LASTEXITCODE -ne 0) { throw "开发锁文件升级失败。" }
+    Write-Host "[setup] 安装更新后的依赖锁"
+    & $VenvPython -m pip install -r requirements.lock
+    if ($LASTEXITCODE -ne 0) { throw "更新后的运行时依赖安装失败。" }
+    if (-not $RuntimeOnly) {
+        & $VenvPython -m pip install -r requirements-dev.lock
+        if ($LASTEXITCODE -ne 0) { throw "更新后的开发依赖安装失败。" }
+    }
 }
 
 & $VenvPython -m tools.dev check

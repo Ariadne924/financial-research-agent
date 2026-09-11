@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet("check", "test", "quality", "web", "pipeline")]
+    [ValidateSet("check", "test", "quality", "web", "pipeline", "benchmark", "pe-history", "model-reliability", "corpus-index", "period-financials", "rag-eval", "rating-index", "rating-eval")]
     [string]$Command = "check"
 )
 

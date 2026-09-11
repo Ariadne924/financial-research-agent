@@ -1,17 +1,18 @@
 """Incrementally refresh authoritative-news metadata through a public RSS search interface."""
+
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 import html
 import json
-from pathlib import Path
 import re
-from typing import Callable
+from collections.abc import Callable
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
+from pathlib import Path
 from urllib.parse import urlencode, urlparse
-import xml.etree.ElementTree as ET
 
 import requests
+from defusedxml import ElementTree as ET
 
 from config import settings
 
@@ -54,7 +55,7 @@ def parse_rss(xml_text: str) -> list[dict]:
             continue
         published = _text(node.findtext("pubDate"))
         try:
-            published_at = parsedate_to_datetime(published).astimezone(timezone.utc).isoformat()
+            published_at = parsedate_to_datetime(published).astimezone(UTC).isoformat()
         except (TypeError, ValueError):
             continue
         title = _text(node.findtext("title"))
@@ -87,8 +88,10 @@ def refresh_news_feed(
     """Fetch one RSS query, merge metadata by URL and preserve the last good cache on failure."""
     payload = json.loads(path.read_text(encoding="utf-8"))
     query = " OR ".join(KEYWORDS)
-    url = SEARCH_ENDPOINT + "?" + urlencode(
-        {"q": query, "hl": "zh-CN", "gl": "CN", "ceid": "CN:zh-Hans"}
+    url = (
+        SEARCH_ENDPOINT
+        + "?"
+        + urlencode({"q": query, "hl": "zh-CN", "gl": "CN", "ceid": "CN:zh-Hans"})
     )
     response = fetch(url, timeout=12, headers={"User-Agent": USER_AGENT})
     response.raise_for_status()
@@ -96,10 +99,8 @@ def refresh_news_feed(
     merged = {item["url"]: item for item in payload.get("items", [])}
     for item in incoming:
         merged[item["url"]] = item
-    payload["items"] = sorted(
-        merged.values(), key=lambda item: item["published_at"], reverse=True
-    )
-    payload["generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    payload["items"] = sorted(merged.values(), key=lambda item: item["published_at"], reverse=True)
+    payload["generated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     payload["update_status"] = {
         "provider": "Google News RSS metadata interface",
         "accepted_new_or_updated": len(incoming),

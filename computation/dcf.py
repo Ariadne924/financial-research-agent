@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Deterministic, source-labelled FCFF DCF engine.
 
 The LLM may select this tool and explain its output. It never performs the
@@ -8,16 +7,16 @@ financial/model artifacts and explicit assumption records.
 
 from __future__ import annotations
 
-from datetime import datetime
 import json
 import math
+from collections.abc import Mapping
+from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Mapping
+from typing import Any
 
-from agent.calc_tools import present_value, weighted_average_cost_of_capital
-from agent.valuation.sensitivity import generate_dcf_sensitivity
+from computation.sensitivity import generate_dcf_sensitivity
 from config import settings
-
+from financial_core.calculations import present_value, weighted_average_cost_of_capital
 
 MODEL_INPUT = settings.DATA_DIR / "model" / "yg_002428_reported.v1.json"
 MODEL_OUTPUT = settings.OUTPUT_DIR / "model_package" / "model_output.json"
@@ -30,7 +29,7 @@ class DcfContractError(ValueError):
     """A DCF input cannot support a transparent, reproducible calculation."""
 
 
-def _read_json(path: Path, label: str) -> Dict[str, Any]:
+def _read_json(path: Path, label: str) -> dict[str, Any]:
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
@@ -42,7 +41,7 @@ def _read_json(path: Path, label: str) -> Dict[str, Any]:
     return payload
 
 
-def _assumption(name: str, raw: Mapping[str, Any]) -> Dict[str, Any]:
+def _assumption(name: str, raw: Mapping[str, Any]) -> dict[str, Any]:
     required = {
         "value",
         "source_id",
@@ -65,7 +64,7 @@ def _assumption(name: str, raw: Mapping[str, Any]) -> Dict[str, Any]:
     return item
 
 
-def _historical_basis(model_input: Mapping[str, Any]) -> Dict[str, Any]:
+def _historical_basis(model_input: Mapping[str, Any]) -> dict[str, Any]:
     rows = []
     for period, statements in sorted(model_input["historicals"].items()):
         income = statements["income_statement"]
@@ -120,9 +119,7 @@ def _historical_basis(model_input: Mapping[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _wacc(
-    raw: Mapping[str, Any], market_cap: float, debt: float
-) -> Dict[str, Any]:
+def _wacc(raw: Mapping[str, Any], market_cap: float, debt: float) -> dict[str, Any]:
     inputs = {
         name: _assumption(name, raw[name])
         for name in (
@@ -163,24 +160,18 @@ def _wacc(
         "equity_weight": equity_weight,
         "debt_weight": debt_weight,
         "value": value,
-        "formula": (
-            "E/(D+E)×(Rf+Beta×ERP)+D/(D+E)×Kd×(1-T)"
-        ),
+        "formula": ("E/(D+E)×(Rf+Beta×ERP)+D/(D+E)×Kd×(1-T)"),
     }
 
 
 def _forecast_schedule(
     scenario: Mapping[str, Any], tax_rate: float, discount_rate: float
-) -> list[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     schedule = []
     for index, (period, statements) in enumerate(scenario.items(), start=1):
         income = statements["income_statement"]
         cash_flow = statements["cash_flow"]
-        ebit = (
-            float(income["gross_profit"])
-            - float(income["opex"])
-            - float(income["depreciation"])
-        )
+        ebit = float(income["gross_profit"]) - float(income["opex"]) - float(income["depreciation"])
         cash_taxes = max(0.0, ebit * tax_rate)
         nopat = ebit - cash_taxes
         depreciation = float(cash_flow["depreciation"])
@@ -214,7 +205,7 @@ def _terminal_cash_flow(
     final_row: Mapping[str, Any],
     final_statements: Mapping[str, Any],
     growth: float,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     if final_row["fcff"] > 0:
         return {
             "method": "last_forecast_fcff",
@@ -224,9 +215,7 @@ def _terminal_cash_flow(
         }
     balance = final_statements["balance_sheet"]
     invested_capital = (
-        float(balance["debt"])
-        + float(balance["total_equity"])
-        - float(balance["cash"])
+        float(balance["debt"]) + float(balance["total_equity"]) - float(balance["cash"])
     )
     roic = None if invested_capital <= 0 else final_row["nopat"] / invested_capital
     if roic is None or roic <= growth or final_row["nopat"] <= 0:
@@ -257,7 +246,7 @@ def _scenario_value(
     cash: float,
     debt: float,
     shares: float,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     if discount_rate <= growth:
         raise DcfContractError(f"{name} 情景 WACC 必须高于永续增长率。")
     schedule = _forecast_schedule(scenario, tax_rate, discount_rate)
@@ -302,7 +291,7 @@ def _scenario_value(
 
 def _assumption_checks(
     historical: Mapping[str, Any], scenarios: Mapping[str, Any]
-) -> list[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     checks = []
     latest_revenue = historical["rows"][-1]["revenue"]
     history_cagr = historical["revenue_cagr"]
@@ -311,8 +300,7 @@ def _assumption_checks(
             float(item["income_statement"]["revenue"]) for item in periods.values()
         ]
         growth_rates = [
-            revenues[index] / revenues[index - 1] - 1
-            for index in range(1, len(revenues))
+            revenues[index] / revenues[index - 1] - 1 for index in range(1, len(revenues))
         ]
         margins = [
             float(item["income_statement"]["gross_profit"])
@@ -320,23 +308,18 @@ def _assumption_checks(
             for item in periods.values()
         ]
         capex_ratios = [
-            float(item["cash_flow"]["capex"])
-            / float(item["income_statement"]["revenue"])
+            float(item["cash_flow"]["capex"]) / float(item["income_statement"]["revenue"])
             for item in periods.values()
         ]
         nwc_changes = [
-            float(item["cash_flow"]["change_nwc"])
-            / float(item["income_statement"]["revenue"])
+            float(item["cash_flow"]["change_nwc"]) / float(item["income_statement"]["revenue"])
             for item in periods.values()
         ]
         growth_gap = max(abs(value - history_cagr) for value in growth_rates)
         gm_low, gm_high = historical["gross_margin_range"]
         margin_gap = max(max(0.0, gm_low - value, value - gm_high) for value in margins)
         capex_low, capex_high = historical["capex_pct_revenue_range"]
-        capex_gap = max(
-            max(0.0, capex_low - value, value - capex_high)
-            for value in capex_ratios
-        )
+        capex_gap = max(max(0.0, capex_low - value, value - capex_high) for value in capex_ratios)
         checks.extend(
             [
                 {
@@ -387,7 +370,7 @@ def _sensitivity(
     cash: float,
     debt: float,
     shares: float,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     explicit_fcff = [float(item["fcff"]) for item in base["schedule"]]
     terminal_fcff = base["terminal"]["terminal_fcff"]
     result = generate_dcf_sensitivity(
@@ -405,8 +388,7 @@ def _sensitivity(
     center_column = [row[2] for row in matrix]
     valid_center = [value for value in center_column if value is not None]
     higher_wacc_lowers = all(
-        valid_center[index] >= valid_center[index + 1]
-        for index in range(len(valid_center) - 1)
+        valid_center[index] >= valid_center[index + 1] for index in range(len(valid_center) - 1)
     )
     return {
         "wacc_values": wacc_values,
@@ -420,7 +402,7 @@ def _sensitivity(
 
 def _source_ledger(
     model_input: Mapping[str, Any], assumptions: Mapping[str, Any]
-) -> list[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     ledger = [dict(item) for item in model_input.get("sources", [])]
     assumption_items = list(assumptions["wacc"].values()) + list(
         assumptions["terminal_growth"].values()
@@ -451,7 +433,7 @@ def run_dcf(
     assumptions_path: Path = ASSUMPTIONS,
     output_path: Path = DCF_OUTPUT,
     write_output: bool = True,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Build a source-labelled FCFF valuation and its audit surfaces."""
     model_input = _read_json(model_input_path, "三表模型输入")
     model_output = _read_json(model_output_path, "三表预测产物")
@@ -498,19 +480,13 @@ def run_dcf(
     )
     assumption_checks = _assumption_checks(historical, scenarios)
     warnings = []
-    low_confidence = [
-        name
-        for name, item in wacc["inputs"].items()
-        if item["confidence"] == "low"
-    ]
+    low_confidence = [name for name, item in wacc["inputs"].items() if item["confidence"] == "low"]
     if low_confidence:
         warnings.append(
             "高不确定性 WACC 输入：" + "、".join(low_confidence) + "；估值上限为筛选级。"
         )
     low_growth_confidence = [
-        name
-        for name, item in terminal_growth.items()
-        if item["confidence"] == "low"
+        name for name, item in terminal_growth.items() if item["confidence"] == "low"
     ]
     if low_growth_confidence:
         warnings.append(
@@ -568,9 +544,7 @@ def run_dcf(
         "scenarios": scenario_values,
         "valuation_range_per_share": [min(values), max(values)],
         "sensitivity": {
-            key: value
-            for key, value in sensitivity.items()
-            if key != "higher_wacc_lowers_value"
+            key: value for key, value in sensitivity.items() if key != "higher_wacc_lowers_value"
         },
         "qa": {
             "hard_failures": hard_failures,
@@ -589,9 +563,7 @@ def run_dcf(
     if write_output:
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(
-            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
 
 

@@ -1,15 +1,15 @@
-# -*- coding: utf-8 -*-
 """Validated read model for the research workspace.
 
 The UI depends on this interface instead of knowing individual pipeline files.
 Optional analysis artifacts may be absent; the core financial artifact may not.
 """
 
-from dataclasses import dataclass
 import json
 import logging
+from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Mapping, Optional, Tuple
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ SUPPORTED_SCHEMA_VERSION = 1
 
 @dataclass(frozen=True)
 class Readiness:
-    missing: Tuple[str, ...]
+    missing: tuple[str, ...]
 
     @property
     def is_ready(self) -> bool:
@@ -34,11 +34,11 @@ class Readiness:
 class ResearchSnapshot:
     run_id: str
     generated_at: str
-    trace_path: Optional[Path]
-    reports: Mapping[int, Dict[str, Any]]
-    valuation: Optional[Dict[str, Any]]
-    dcf: Optional[Dict[str, Any]]
-    memo_markdown: Optional[str]
+    trace_path: Path | None
+    reports: Mapping[int, dict[str, Any]]
+    valuation: dict[str, Any] | None
+    dcf: dict[str, Any] | None
+    memo_markdown: str | None
     readiness: Readiness
 
     @property
@@ -46,7 +46,7 @@ class ResearchSnapshot:
         return max(self.reports)
 
 
-def _read_json(path: Path, producer: str) -> Dict[str, Any]:
+def _read_json(path: Path, producer: str) -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
@@ -74,7 +74,7 @@ def load_research_snapshot(output_dir: Path) -> ResearchSnapshot:
             "consolidated.json 没有有效年报结果，请重新运行 python -m agent.pipeline。"
         )
 
-    reports: Dict[int, Dict[str, Any]] = {}
+    reports: dict[int, dict[str, Any]] = {}
     try:
         for report in raw_reports:
             year = int(report["year"])
@@ -90,7 +90,9 @@ def load_research_snapshot(output_dir: Path) -> ResearchSnapshot:
             candidate = _read_json(valuation_path, "python -m computation.valuation")
             required = {"market", "history", "scenarios", "market_implied", "verdict"}
             if candidate.get("schema_version") != 2 or not required.issubset(candidate):
-                raise SnapshotError("估值结果契约不完整，请重新运行 python -m computation.valuation。")
+                raise SnapshotError(
+                    "估值结果契约不完整，请重新运行 python -m computation.valuation。"
+                )
             valuation = candidate
         except SnapshotError as exc:
             logger.warning("Optional valuation artifact degraded: %s", exc)

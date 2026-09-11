@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """财务字段提取 Tool。
 
 策略（对应 PRD §4.1 财报解析）：
@@ -15,10 +14,9 @@
 
 import json
 import re
-from typing import Dict, List, Optional
 
-from tools.pdf_parser import ParsedPdf
 from tools import llm_client
+from tools.pdf_parser import ParsedPdf
 
 # ---------------- 工具 ----------------
 
@@ -28,7 +26,7 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", "", s or "")
 
 
-def _num(s) -> Optional[float]:
+def _num(s) -> float | None:
     """解析数值：去千分位、去 %。空/占位符返回 None。"""
     if s is None:
         return None
@@ -64,7 +62,7 @@ def _label_forms(label: str, unit: str):
     return [label, label + _UNIT_SUFFIX[unit]]
 
 
-def _match_label_full(buffer: str) -> Optional[tuple]:
+def _match_label_full(buffer: str) -> tuple | None:
     """buffer 是否完整匹配某个标签。返回 (字段名, 单位) 或 None。"""
     for label, key, unit in HEADLINE_LABELS:
         if buffer in _label_forms(label, unit):
@@ -83,7 +81,7 @@ def _is_label_prefix(buffer: str) -> bool:
     )
 
 
-def _row_parts(row: List) -> tuple:
+def _row_parts(row: list) -> tuple:
     """拆行 -> (标签片段, 数值列表)。数值单元格（含 % 结尾）不并入标签。"""
     frags, nums = [], []
     for c in row:
@@ -99,7 +97,7 @@ def _row_parts(row: List) -> tuple:
     return _norm("".join(frags)), nums
 
 
-def extract_headline(parsed: ParsedPdf) -> Dict:
+def extract_headline(parsed: ParsedPdf) -> dict:
     """从「主要会计数据」页表格提取头部财务指标。
 
     兼容四种布局：
@@ -171,7 +169,7 @@ def extract_headline(parsed: ParsedPdf) -> Dict:
 _SECTION_KW = {"分行业": "industry", "分产品": "product", "分地区": "region", "分销售模式": "mode"}
 
 
-def _row_marker(row: List) -> Optional[str]:
+def _row_marker(row: list) -> str | None:
     """在行的任一列找分节标记（兼容合并单元格导致的列错位）。"""
     for c in row:
         n = _norm(c or "")
@@ -180,7 +178,7 @@ def _row_marker(row: List) -> Optional[str]:
     return None
 
 
-def _row_name(row: List) -> Optional[str]:
+def _row_name(row: list) -> str | None:
     """取行名称：第一个非数字、非标记的单元格（兼容名称列错位）。"""
     for c in row:
         s = (c or "").strip()
@@ -194,7 +192,7 @@ def _row_name(row: List) -> Optional[str]:
     return None
 
 
-def _row_to_segment(row: List) -> Optional[Dict]:
+def _row_to_segment(row: list) -> dict | None:
     """把表格一行转为分部条目：按是否 % 结尾区分金额/占比（不依赖列索引，
     以兼容合并单元格导致的列错位）。"""
     amts, pcts = [], []
@@ -219,7 +217,7 @@ def _row_to_segment(row: List) -> Optional[Dict]:
     }
 
 
-def _region_from_text(parsed: ParsedPdf, page_no: int) -> List[Dict]:
+def _region_from_text(parsed: ParsedPdf, page_no: int) -> list[dict]:
     """分地区可能跨页（如 page20 结尾是『分地区』，page21 开头才是数据）。
     用文本行级分节解析补齐。"""
     text = parsed.page(page_no).text
@@ -261,7 +259,7 @@ def _region_from_text(parsed: ParsedPdf, page_no: int) -> List[Dict]:
     return out
 
 
-def extract_segments(parsed: ParsedPdf) -> Dict:
+def extract_segments(parsed: ParsedPdf) -> dict:
     """从「营业收入构成」页表格提取分行业/分产品（及文本补分地区）。"""
     page_no = parsed.find_page("营业收入构成")
     result = {"source": "营业收入构成", "source_page": page_no, "segments": []}
@@ -309,7 +307,7 @@ def extract_segments(parsed: ParsedPdf) -> Dict:
 # ---------------- 分部毛利率（占营业收入10%以上页） ----------------
 
 
-def extract_gross_margins(parsed: ParsedPdf) -> Dict:
+def extract_gross_margins(parsed: ParsedPdf) -> dict:
     """提取分部毛利率。
 
     用『毛利率』列标题精确定位毛利率表——部分年份该页同时含营业收入构成表
@@ -321,7 +319,7 @@ def extract_gross_margins(parsed: ParsedPdf) -> Dict:
     for page in parsed.pages:
         for table in page.tables:
             head = table[:3]
-            if any(_norm((cell or "")) == "毛利率" for row in head for cell in row):
+            if any(_norm(cell or "") == "毛利率" for row in head for cell in row):
                 gm_page, gm_table = page.num, table
                 break
         if gm_page:
@@ -369,7 +367,7 @@ def extract_gross_margins(parsed: ParsedPdf) -> Dict:
 # ---------------- 汇总 + LLM 校验 ----------------
 
 
-def extract_all(parsed: ParsedPdf, use_llm: bool = True) -> Dict:
+def extract_all(parsed: ParsedPdf, use_llm: bool = True) -> dict:
     """对一份年报做完整提取，返回统一财务字段表。"""
     result = {
         "report": {
@@ -391,7 +389,7 @@ def extract_all(parsed: ParsedPdf, use_llm: bool = True) -> Dict:
     return result
 
 
-def _verify_with_llm(parsed: ParsedPdf, extracted: Dict) -> Dict:
+def _verify_with_llm(parsed: ParsedPdf, extracted: dict) -> dict:
     """把抽取结果 + 关键页原文交给 DeepSeek 交叉校验（字段核对/补漏）。"""
     page_no = extracted["headline"].get("source_page")
     if not page_no:

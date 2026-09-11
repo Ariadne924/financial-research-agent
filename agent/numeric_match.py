@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
-from enum import Enum
 import re
+from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from enum import StrEnum
 
 
-class NumericMatchStatus(str, Enum):
+class NumericMatchStatus(StrEnum):
     """Machine-readable outcome for validator-agent routing."""
 
     MATCH = "match"
@@ -96,9 +96,7 @@ def normalize_numeric(text: str) -> NormalizedNumeric:
     if unit_text:
         raise ValueError(f"unsupported unit {unit_text!r} in {text!r}")
 
-    last_nonzero_place = Decimal(1).scaleb(
-        coefficient.normalize().as_tuple().exponent
-    )
+    last_nonzero_place = Decimal(1).scaleb(coefficient.normalize().as_tuple().exponent)
     return NormalizedNumeric(
         raw=text,
         value=coefficient * multiplier,
@@ -132,12 +130,8 @@ def match_numeric(actual: str, reference: str) -> NumericMatchResult:
                 f"{normalized_actual.currency} != {normalized_reference.currency}"
             ),
         )
-    comparison_precision = max(
-        normalized_actual.precision, normalized_reference.precision
-    )
-    rounded_actual = normalized_actual.value.quantize(
-        comparison_precision, rounding=ROUND_HALF_UP
-    )
+    comparison_precision = max(normalized_actual.precision, normalized_reference.precision)
+    rounded_actual = normalized_actual.value.quantize(comparison_precision, rounding=ROUND_HALF_UP)
     rounded_reference = normalized_reference.value.quantize(
         comparison_precision, rounding=ROUND_HALF_UP
     )

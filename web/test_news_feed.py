@@ -11,8 +11,24 @@ class NewsFeedTest(unittest.TestCase):
         payload = {
             "schema_version": 1,
             "items": [
-                {"title": "A", "source": "证券时报", "published_at": "2026-01-02T10:00:00+08:00", "url": "https://www.stcn.com/a", "summary": "短摘要", "classification": "authoritative_media_fact", "topics": ["锗"]},
-                {"title": "A duplicate", "source": "证券时报", "published_at": "2026-01-02T10:01:00+08:00", "url": "https://www.stcn.com/a", "summary": "短摘要", "classification": "authoritative_media_fact", "topics": ["锗"]},
+                {
+                    "title": "A",
+                    "source": "证券时报",
+                    "published_at": "2026-01-02T10:00:00+08:00",
+                    "url": "https://www.stcn.com/a",
+                    "summary": "短摘要",
+                    "classification": "authoritative_media_fact",
+                    "topics": ["锗"],
+                },
+                {
+                    "title": "A duplicate",
+                    "source": "证券时报",
+                    "published_at": "2026-01-02T10:01:00+08:00",
+                    "url": "https://www.stcn.com/a",
+                    "summary": "短摘要",
+                    "classification": "authoritative_media_fact",
+                    "topics": ["锗"],
+                },
             ],
         }
         with tempfile.TemporaryDirectory() as directory:
@@ -23,7 +39,20 @@ class NewsFeedTest(unittest.TestCase):
         self.assertEqual(feed.items[0].source, "证券时报")
 
     def test_unknown_source_is_rejected(self):
-        payload = {"schema_version": 1, "items": [{"title": "A", "source": "自媒体", "published_at": "2026-01-01", "url": "https://example.com/a", "summary": "x", "classification": "opinion", "topics": []}]}
+        payload = {
+            "schema_version": 1,
+            "items": [
+                {
+                    "title": "A",
+                    "source": "自媒体",
+                    "published_at": "2026-01-01",
+                    "url": "https://example.com/a",
+                    "summary": "x",
+                    "classification": "opinion",
+                    "topics": [],
+                }
+            ],
+        }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "news.json"
             path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")

@@ -31,7 +31,7 @@ Thumbs.db
 *.env
 .streamlit/secrets.toml
 config/.env
-# 注意：data/10_analysis_scripts/config.py 含 tushare token，提交前请确认是否脱敏
+# 探索脚本只从环境变量读取 TUSHARE_TOKEN，不得把真实值写回源码
 
 # 构建产物
 dist/

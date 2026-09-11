@@ -141,13 +141,12 @@
 ```
 
 ### 6.2 模块结构（对应源码交付要求）
-- `agent/` Agent 编排框架、工作流
-- `tools/` Tool 定义与实现（解析、计算、检索、图谱、估值、事件）
-- `prompts/` Prompt 模板
-- `skills/` 技能（若用）
-- `mcp/` MCP 服务（可选）
+- `agent/` Agent 编排框架、协议、工具适配与工作流
+- `financial_core/` 不依赖 Agent 的确定性金融计算原语
+- `tools/` 数据解析、检索、图谱、市场数据与开发入口
+- `skills/` 4 套版本化运行时研究技能
 - `data/` 语料库 + 结构化中间产物 + 索引
-- `computation/` 纯计算模块（财务计算、估值模型、敏感性）
+- `computation/` 确定性模型与研究产物构建（财务、估值、敏感性）
 - `web/` 前端展示
 - `logs/` 溯源日志
 - `config/` 依赖、运行说明、README
@@ -157,7 +156,7 @@
 - **PDF 解析**：pdfplumber / PyMuPDF（文本表）+ MinerU / PaddleOCR（扫描件）
 - **图谱**：NetworkX + ECharts（可视化），Neo4j（可选）
 - **财务数据**：预置语料为主，akshare / tushare（已有 token）辅助校验
-- **Agent 编排**：自研轻量编排框架（体现自主性）或 LangGraph（文档化）
+- **Agent 编排**：Pydantic 契约驱动的自研有界循环（白名单、预算、核验、重规划均留痕）
 - **LLM**：见 §6.4
 
 ### 6.4 LLM 选型（已定：DeepSeek，多模型分工）

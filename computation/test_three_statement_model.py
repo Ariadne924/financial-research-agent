@@ -1,11 +1,14 @@
-# -*- coding: utf-8 -*-
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
+from computation.three_statement_model import (
+    build_banker_plan,
+    build_model_package,
+    load_model_input,
+)
 from config import settings
-from computation.three_statement_model import build_banker_plan, build_model_package, load_model_input
 
 
 class ThreeStatementModelTests(unittest.TestCase):

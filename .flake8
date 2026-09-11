@@ -1,4 +1,0 @@
-[flake8]
-max-line-length = 100
-extend-ignore = E203,E402,E501,W503
-exclude = .venv,data/10_analysis_scripts,__pycache__,.ruff_cache

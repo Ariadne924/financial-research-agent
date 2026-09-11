@@ -1,0 +1,5 @@
+Exhibit 1: AI optical module architectures may evolve, but InP remains the critical enabling material. Optical Module Architecture (800G/1.6T) – InP Usage.
+InP is used in lasers (CW/DFB/EML), photodetectors (PIN/APD), and some InP PICs/SOA. Transmission routes shown are Route A: EML solution and Route B: SiPh solution; both connect through WDM mux, single-mode fiber and WDM demux to the receiver.
+Key InP components: CW/DFB laser for light generation; EML for integrated laser and modulation; PIN/APD photodetector for light detection; some InP PICs/SOA for selective use in certain architectures.
+Takeaway printed in the image: InP is essential for high-speed light generation and detection. Source: BofA Global Research.
+This sidecar transcribes visible image text; the image does not by itself establish company-specific supply, volume, price, or market-share claims.

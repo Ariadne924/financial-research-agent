@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
 """Evidence location and rendering behind one controlled-corpus interface."""
+
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 import pymupdf
 
@@ -15,10 +14,16 @@ class EvidenceError(RuntimeError):
 class EvidenceRef:
     id: str
     path: str
-    page: Optional[int] = None
-    locator: Optional[str] = None
-    title: Optional[str] = None
+    page: int | None = None
+    locator: str | None = None
+    title: str | None = None
     reliability: str = "primary"
+    publisher: str | None = None
+    published_at: str | None = None
+    evidence_label: str = "fact_source_reported"
+    confidence: str = "high"
+    interest_status: str = "not_applicable"
+    interest_disclosure: str | None = None
 
 
 @dataclass(frozen=True)
@@ -29,8 +34,8 @@ class Claim:
     text: str
     kind: str
     evidence_ids: tuple[str, ...]
-    monitoring: Optional[str] = None
-    direction: Optional[str] = None
+    monitoring: str | None = None
+    direction: str | None = None
 
 
 @dataclass(frozen=True)
@@ -39,7 +44,7 @@ class ResolvedEvidence:
     absolute_path: Path
     precision: str
     location_label: str
-    excerpt: Optional[str] = None
+    excerpt: str | None = None
 
 
 class EvidenceStore:
@@ -98,7 +103,7 @@ class EvidenceStore:
             raise EvidenceError(f"证据页码为 {page}，但该 PDF 只有 {page_count} 页。")
 
     @staticmethod
-    def _markdown_section(path: Path, locator: str) -> Optional[str]:
+    def _markdown_section(path: Path, locator: str) -> str | None:
         lines = path.read_text(encoding="utf-8").splitlines()
         target = locator.strip().casefold()
         start = None

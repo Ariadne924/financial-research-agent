@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "dataset_id": "yunnan-germanium-core-v1",
+  "cases": [
+    {
+      "id": "yg-2025-financials",
+      "issuer": "云南锗业",
+      "ticker": "002428.SZ",
+      "category": "financial_extraction",
+      "intent": "提取云南锗业2025年核心财务指标并计算同比",
+      "question_variants": [
+        "云南锗业2025年营收、归母净利润、扣非净利润、经营现金流和毛利率分别是多少，同比怎么变？",
+        "帮我算一下002428在2025年的收入和利润同比变化，并核对现金流与毛利率。",
+        "从年报提取云南锗业去年的核心财务指标，包括营收、归母、扣非、经营现金流及毛利率。"
+      ],
+      "expected_domain": "财务分析",
+      "expected_tools": ["read_research_snapshot"],
+      "required_evidence": ["2025年报主要财务数据", "2025年报利润表", "2025年报现金流量表"],
+      "expected": {
+        "values": {
+          "revenue": 1065881192.39,
+          "revenue_yoy_pct": 38.8947767261,
+          "net_profit_parent": 20145995.69,
+          "net_profit_parent_yoy_pct": -62.0570953632,
+          "net_profit_deducted": -6806650.08,
+          "net_profit_deducted_yoy_pct": -126.0190083623,
+          "operating_cash_flow": -187347968.19,
+          "operating_cash_flow_yoy_pct": -501.0241814313,
+          "gross_margin_pct": 21.1188087856
+        },
+        "matrix": [],
+        "unit": "CNY_and_pct",
+        "tolerance": 0.0001,
+        "sources": [
+          {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 7, "fields": ["revenue", "revenue_yoy_pct", "net_profit_parent", "net_profit_parent_yoy_pct", "net_profit_deducted", "net_profit_deducted_yoy_pct", "operating_cash_flow", "operating_cash_flow_yoy_pct"]},
+          {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 94, "fields": ["revenue", "gross_margin_pct"]},
+          {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 97, "fields": ["operating_cash_flow"]}
+        ]
+      }
+    },
+    {
+      "id": "yg-2025-dcf",
+      "issuer": "云南锗业",
+      "ticker": "002428.SZ",
+      "category": "dcf_sensitivity",
+      "intent": "基于受控财务与显式假设执行FCFF DCF和5×5敏感性分析",
+      "question_variants": [
+        "给云南锗业做一个DCF估值，并展示WACC和永续增长率的5乘5敏感性矩阵。",
+        "用FCFF测算002428的价值区间，WACC上下浮动2%，永续增长率上下浮动1%。",
+        "云南锗业按现有财务模型做现金流折现，基准每股价值和双变量敏感性是多少？"
+      ],
+      "expected_domain": "估值建模",
+      "expected_tools": ["read_research_snapshot", "read_dcf"],
+      "required_evidence": ["2025年报资产负债表", "2025年报利润表", "2025年报现金流量表", "DCF显式假设"],
+      "expected": {
+        "values": {
+          "wacc": 0.1236568999,
+          "terminal_growth": 0.02,
+          "base_value_per_share": -1.9447721909,
+          "terminal_fcff_100m": 0.3442016029
+        },
+        "matrix": [
+          [-1.9045793994, -1.8809726961, -1.8545441450, -1.8247556152, -1.7909228574],
+          [-1.9449035614, -1.9262479283, -1.9056003828, -1.8826239103, -1.8569009252],
+          [-1.9763022449, -1.9612626678, -1.9447721909, -1.9266102165, -1.9065090390],
+          [-2.0010115918, -1.9886852658, -1.9752744190, -1.9606293343, -1.9445714074],
+          [-2.0205952027, -2.0103509996, -1.9992783588, -1.9872725536, -1.9742104284]
+        ],
+        "unit": "CNY_per_share",
+        "tolerance": 0.0001,
+        "sources": [
+          {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 89, "fields": ["cash", "debt"]},
+          {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 94, "fields": ["revenue", "ebit"]},
+          {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 97, "fields": ["operating_cash_flow", "capex"]}
+        ]
+      }
+    }
+  ]
+}

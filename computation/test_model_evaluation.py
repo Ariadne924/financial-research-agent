@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from config import settings
 from computation.model_evaluation import evaluate_model
+from config import settings
 
 
 class ModelEvaluationTests(unittest.TestCase):

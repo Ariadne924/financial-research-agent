@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "dataset_id": "yunnan-germanium-rating-credibility-v1",
+  "cases": [
+    {
+      "id": "dongwu-rating-trust",
+      "question_variants": [
+        "东吴证券给云南锗业的买入评级可不可信？",
+        "东吴证券对002428的评级是否值得相信？",
+        "云南锗业这份东吴证券评级可靠吗？"
+      ],
+      "expected_domain": "机构评级核验",
+      "expected_tool": "assess_rating_credibility",
+      "expected": {
+        "status": "partial",
+        "unresolved_gaps": ["holding", "business_involvement", "forecast_accuracy"],
+        "required_evidence_ids": ["dongwu-2026-rating-p1", "dongwu-2026-first-coverage-p1"],
+        "validator_passed": true
+      }
+    },
+    {
+      "id": "dongwu-affiliate-alias",
+      "question_variants": [
+        "东吴证券研究所给云南锗业的评级可信吗？",
+        "东吴研究所对002428的买入评级是否可靠？",
+        "东吴证券研究所关于云南锗业的判断能不能相信？"
+      ],
+      "expected_domain": "机构评级核验",
+      "expected_tool": "assess_rating_credibility",
+      "expected": {
+        "status": "partial",
+        "unresolved_gaps": ["holding", "business_involvement", "forecast_accuracy"],
+        "required_evidence_ids": ["dongwu-2026-rating-p1", "dongwu-2026-assumptions-p13"],
+        "validator_passed": true
+      }
+    },
+    {
+      "id": "dongwu-explicit-ticker",
+      "question_variants": [
+        "002428.SZ的东吴证券买入评级可不可信？",
+        "帮我核验东吴证券对002428的评级是否可信。",
+        "东吴证券对代码002428给出的评级可靠吗？"
+      ],
+      "expected_domain": "机构评级核验",
+      "expected_tool": "assess_rating_credibility",
+      "expected": {
+        "status": "partial",
+        "unresolved_gaps": ["holding", "business_involvement", "forecast_accuracy"],
+        "required_evidence_ids": ["dongwu-2026-rating-p1", "dongwu-2026-disclaimer-p16"],
+        "validator_passed": true
+      }
+    },
+    {
+      "id": "unknown-institution-control",
+      "question_variants": [
+        "高盛对云南锗业的评级能不能相信？",
+        "高盛给002428的评级是否可信？",
+        "云南锗业的高盛评级可靠吗？"
+      ],
+      "expected_domain": "机构评级核验",
+      "expected_tool": "assess_rating_credibility",
+      "expected": {
+        "status": "partial",
+        "unresolved_gaps": [
+          "entity_resolution",
+          "rating",
+          "holding",
+          "business_involvement",
+          "rating_history",
+          "forecast_accuracy",
+          "assumption_source"
+        ],
+        "required_evidence_ids": [],
+        "validator_passed": true
+      }
+    }
+  ]
+}

@@ -1,11 +1,12 @@
 """Fetch and cache historical PE(TTM) facts from Eastmoney's valuation endpoint."""
+
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import time
+from datetime import UTC, datetime
+from pathlib import Path
 
 import requests
 
@@ -78,7 +79,7 @@ def fetch_pe_history(
         "schema_version": 1,
         "symbol": code,
         "source": "东方财富数据中心 RPT_VALUEANALYSIS_DET",
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "transport_verified": verify_tls,
         "rows": ordered,
     }

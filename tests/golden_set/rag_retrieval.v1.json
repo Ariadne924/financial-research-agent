@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "dataset_id": "yunnan-germanium-rag-retrieval-v1",
+  "cases": [
+    {
+      "id": "financial-revenue-yoy-2025",
+      "question_variants": [
+        "云南锗业2025年营业收入同比增长多少？",
+        "002428在2025年的营收较上年变动多少？",
+        "从2025年报查云南锗业营业收入和同比增幅。"
+      ],
+      "expected_sources": [
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 7}
+      ]
+    },
+    {
+      "id": "ownership-pledge-2026q1",
+      "question_variants": [
+        "云南锗业2026年一季度控股股东质押了多少股份？",
+        "002428在2026Q1的股权质押情况是什么？",
+        "查一下云南锗业2026年第一季度前十大股东里的质押披露。"
+      ],
+      "expected_sources": [
+        {"file": "02_interim_reports/云南锗业_2026年一季度报告.pdf", "page": 5}
+      ]
+    },
+    {
+      "id": "policy-germanium-export-license",
+      "question_variants": [
+        "商务部对锗相关物项的出口许可要求是什么？",
+        "锗产品出口需要办理什么许可？",
+        "查找镓锗出口许可证的主管部门和申请依据。"
+      ],
+      "expected_sources": [
+        {"file": "11_external_sources/mofcom/镓锗出口许可办事指南.pdf", "page": 1},
+        {"file": "11_external_sources/mofcom/镓锗出口许可办事指南.pdf", "page": 6}
+      ]
+    },
+    {
+      "id": "industry-usgs-germanium-2026",
+      "question_variants": [
+        "USGS 2026年锗报告如何描述全球产量和价格？",
+        "What did USGS MCS 2026 report about germanium production and price?",
+        "在USGS_MCS2026_germanium里找锗的production和price数据。"
+      ],
+      "expected_sources": [
+        {"file": "11_external_sources/usgs/USGS_MCS2026_germanium.pdf", "page": 1},
+        {"file": "11_external_sources/usgs/USGS_MCS2026_germanium.pdf", "page": 2}
+      ]
+    },
+    {
+      "id": "announcement-major-contract",
+      "question_variants": [
+        "云南锗业日常经营重大合同的金额和履行期限是多少？",
+        "查一下002428新签重大合同的合同额与执行期间。",
+        "公司2026年公告的重大销售合同价值多少、什么时候履行？"
+      ],
+      "expected_sources": [
+        {"file": "03_announcements/日常经营重大合同（2026.8-2027.12）.pdf", "page": 1}
+      ]
+    },
+    {
+      "id": "future-period-no-answer",
+      "question_variants": [
+        "云南锗业2027年第三季度实际净利润是多少？",
+        "请给出002428在2027Q3已经披露的营收。",
+        "查一下云南锗业2027年三季报的真实现金流数据。"
+      ],
+      "expected_no_answer": true,
+      "expected_sources": []
+    }
+  ]
+}

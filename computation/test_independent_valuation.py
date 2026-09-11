@@ -1,14 +1,13 @@
-# -*- coding: utf-8 -*-
 import unittest
 from pathlib import Path
 
-from config import settings
 from computation.valuation import (
     build_independent_assumptions,
     derive_history,
     load_company_history,
     run_valuation,
 )
+from config import settings
 from web.evidence import EvidenceRef, EvidenceStore
 
 

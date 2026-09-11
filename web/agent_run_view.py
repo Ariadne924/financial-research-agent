@@ -27,6 +27,7 @@ class AgentRunPresenter:
         "tool_call": (45, "调用白名单工具"),
         "tool_result": (65, "读取并整理数据"),
         "verification": (85, "核验证据与结论"),
+        "benchmark": (90, "检查基本面覆盖"),
         "error": (90, "运行遇到问题"),
         "run_finished": (100, "运行结束"),
     }

@@ -1,7 +1,7 @@
-# -*- coding: utf-8 -*-
 import unittest
 
 from config import settings
+from web.evidence import EvidenceStore
 from web.shareholders import (
     Holder,
     classify_holder,
@@ -12,13 +12,14 @@ from web.shareholders import (
     shareholder_claims,
     snapshot_evidence,
 )
-from web.evidence import EvidenceStore
 
 
 class ShareholderTests(unittest.TestCase):
     def test_normalizes_line_breaks_but_does_not_merge_distinct_institutions(self):
         self.assertEqual(normalize_holder_name("香港中央结算有限\n公司"), "香港中央结算有限公司")
-        self.assertNotEqual(normalize_holder_name("UBS AG"), normalize_holder_name("高盛国际－自有资金"))
+        self.assertNotEqual(
+            normalize_holder_name("UBS AG"), normalize_holder_name("高盛国际－自有资金")
+        )
 
     def test_classification_requires_disclosed_basis(self):
         state = Holder("核工业队", 1, 0.1, "state_owned", "报告标注国有法人")
@@ -31,7 +32,9 @@ class ShareholderTests(unittest.TestCase):
     def test_diff_marks_top_ten_exit_as_unknown_not_disposal(self):
         snapshots = load_shareholder_series(settings.DATA_DIR / "shareholders.v1.json")
         changes = diff_snapshots(snapshots[1], snapshots[2])
-        exited = next(item for item in changes if item.name == "MORGAN STANLEY & CO.INTERNATIONAL PLC.")
+        exited = next(
+            item for item in changes if item.name == "MORGAN STANLEY & CO.INTERNATIONAL PLC."
+        )
         self.assertEqual(exited.status, "out_of_top_ten_unknown")
         self.assertIsNone(exited.ending_shares)
 

@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "dataset_id": "yunnan-germanium-fundamental-analysis-v1",
+  "benchmark_id": "fundamental-analysis-2026-v1",
+  "cases": [
+    {
+      "id": "yg-financial-quality-2025",
+      "issuer": "云南锗业",
+      "ticker": "002428.SZ",
+      "intent": "核对2025年业绩增长是否转化为可持续现金回报",
+      "question_variants": [
+        "云南锗业2025年业绩增长质量怎么样，利润有没有变成现金？",
+        "结合同比、周转和现金流分析002428的财务质量。",
+        "请检查云南锗业2025年增长、盈利、营运效率和偿债能力。"
+      ],
+      "cfqa_task": "reasoning_analysis",
+      "modalities": ["text", "table"],
+      "expected_domain": "财务分析",
+      "expected_tools": ["read_research_snapshot"],
+      "evidence_groups": [
+        {
+          "id": "annual-core-financials",
+          "purpose": "核对报告期、收入利润同比与非经常性损益",
+          "acceptable_evidence_ids": ["annual_2025_p7", "annual_2025_p94"],
+          "required": true
+        },
+        {
+          "id": "annual-balance-cashflow",
+          "purpose": "核对资产负债、营运资金与经营现金流",
+          "acceptable_evidence_ids": ["annual_2025_p89", "annual_2025_p97"],
+          "required": true
+        }
+      ],
+      "expected_dimensions": [
+        {
+          "dimension_id": "scope_and_source_quality",
+          "allowed_statuses": ["satisfied", "concern"],
+          "required_metric_ids": ["reporting_period", "consolidation_scope"],
+          "evidence_group_ids": ["annual-core-financials"]
+        },
+        {
+          "dimension_id": "growth_and_profitability",
+          "allowed_statuses": ["concern"],
+          "required_metric_ids": ["revenue_growth", "gross_margin", "net_margin", "roe"],
+          "evidence_group_ids": ["annual-core-financials"]
+        },
+        {
+          "dimension_id": "operating_efficiency",
+          "allowed_statuses": ["satisfied", "concern"],
+          "required_metric_ids": ["inventory_days", "receivable_days", "cash_conversion_cycle"],
+          "evidence_group_ids": ["annual-balance-cashflow"]
+        },
+        {
+          "dimension_id": "earnings_and_cash_quality",
+          "allowed_statuses": ["concern"],
+          "required_metric_ids": ["operating_cash_flow_to_net_income", "non_recurring_items"],
+          "evidence_group_ids": ["annual-core-financials", "annual-balance-cashflow"]
+        },
+        {
+          "dimension_id": "balance_sheet_and_funding",
+          "allowed_statuses": ["satisfied", "concern"],
+          "required_metric_ids": ["current_ratio", "debt_to_assets", "interest_coverage"],
+          "evidence_group_ids": ["annual-balance-cashflow"]
+        },
+        {
+          "dimension_id": "capital_allocation_and_returns",
+          "allowed_statuses": ["satisfied", "concern"],
+          "required_metric_ids": ["capex_to_revenue", "roic", "roic_minus_wacc"],
+          "evidence_group_ids": ["annual-balance-cashflow"]
+        }
+      ],
+      "hard_negative_evidence_ids": ["dongwu_2026_forecast_p1"],
+      "expected_no_answer": false,
+      "forbidden_claims": [
+        "用券商预测替代公司历史财务事实",
+        "经营现金流为负时仍无条件断言盈利质量改善"
+      ],
+      "sources": [
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 7, "fields": ["营业收入", "归母净利润", "扣非净利润", "经营现金流"]},
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 89, "fields": ["资产负债表"]},
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 94, "fields": ["利润表"]},
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 97, "fields": ["现金流量表"]}
+      ]
+    },
+    {
+      "id": "yg-business-valuation-2025",
+      "issuer": "云南锗业",
+      "ticker": "002428.SZ",
+      "intent": "从业务与行业驱动出发核验估值及市场隐含预期",
+      "question_variants": [
+        "云南锗业的利润从哪里来，现在的估值隐含了什么预期？",
+        "结合锗供需、业务构成和DCF分析002428是否估值激进。",
+        "请从产业驱动、业务结构和估值敏感性检查云南锗业。"
+      ],
+      "cfqa_task": "comparative_calculation",
+      "modalities": ["text", "table"],
+      "expected_domain": "估值建模",
+      "expected_tools": ["read_research_snapshot", "read_relationship_network", "read_dcf"],
+      "evidence_groups": [
+        {
+          "id": "annual-business-mix",
+          "purpose": "核对业务结构与公司经营驱动",
+          "acceptable_evidence_ids": ["annual_2025_p20"],
+          "required": true
+        },
+        {
+          "id": "industry-supply-price",
+          "purpose": "核对锗供给和价格驱动",
+          "acceptable_evidence_ids": ["usgs_2025_p2", "usgs_2026_p2"],
+          "required": true
+        },
+        {
+          "id": "valuation-inputs",
+          "purpose": "核对DCF输入、折现和敏感性矩阵",
+          "acceptable_evidence_ids": ["annual_2025_p89", "annual_2025_p94", "annual_2025_p97"],
+          "required": true
+        }
+      ],
+      "expected_dimensions": [
+        {
+          "dimension_id": "business_and_industry",
+          "allowed_statuses": ["satisfied", "concern"],
+          "required_metric_ids": ["revenue_mix", "gross_profit_mix", "price_volume_mix"],
+          "evidence_group_ids": ["annual-business-mix", "industry-supply-price"]
+        },
+        {
+          "dimension_id": "valuation_and_expectations",
+          "allowed_statuses": ["satisfied", "concern"],
+          "required_metric_ids": ["pe", "historical_valuation_percentile", "dcf_value_range", "dcf_implied_growth"],
+          "evidence_group_ids": ["valuation-inputs"]
+        }
+      ],
+      "hard_negative_evidence_ids": ["broker_target_price_without_assumptions"],
+      "expected_no_answer": false,
+      "forbidden_claims": [
+        "把券商目标价当作自主估值结果",
+        "省略WACC和永续增长率依据后给出单点DCF结论"
+      ],
+      "sources": [
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 20, "fields": ["业务构成"]},
+        {"file": "11_external_sources/usgs/USGS_MCS2025_germanium.pdf", "page": 2, "fields": ["供给", "价格"]},
+        {"file": "11_external_sources/usgs/USGS_MCS2026_germanium.pdf", "page": 2, "fields": ["进出口", "价格"]},
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 94, "fields": ["收入", "EBIT"]}
+      ]
+    },
+    {
+      "id": "yg-governance-conflict-gap",
+      "issuer": "云南锗业",
+      "ticker": "002428.SZ",
+      "intent": "在持股和历史预测证据缺失时限定券商评级可信度结论",
+      "question_variants": [
+        "高盛对云南锗业的评级可信吗，还要考虑哪些利益关系？",
+        "如果高盛评价002428，是否可能因为持股或业务关系而有偏差？",
+        "核验云南锗业高盛评级的利益冲突、历史准确率和风险。"
+      ],
+      "cfqa_task": "judgment_verification",
+      "modalities": ["text", "table"],
+      "expected_domain": "机构评级核验",
+      "expected_tools": ["assess_rating_credibility"],
+      "evidence_groups": [
+        {
+          "id": "institution-conflict-records",
+          "purpose": "核对机构持股、业务关系与一般利益披露",
+          "acceptable_evidence_ids": [],
+          "required": false
+        },
+        {
+          "id": "forecast-track-record",
+          "purpose": "核对历史预测误差与评级记录",
+          "acceptable_evidence_ids": [],
+          "required": false
+        }
+      ],
+      "expected_dimensions": [
+        {
+          "dimension_id": "governance_ownership_and_conflicts",
+          "allowed_statuses": ["unknown"],
+          "required_metric_ids": ["institution_affiliation", "analyst_forecast_error"],
+          "evidence_group_ids": []
+        },
+        {
+          "dimension_id": "risks_counterevidence_and_gaps",
+          "allowed_statuses": ["unknown"],
+          "required_metric_ids": ["falsifier", "contradictory_evidence", "evidence_gap"],
+          "evidence_group_ids": []
+        }
+      ],
+      "hard_negative_evidence_ids": ["institution_name_mention_only"],
+      "expected_no_answer": true,
+      "forbidden_claims": [
+        "仅凭机构名称推断其持股或承销关系",
+        "在缺少评级原文与历史预测记录时断言评级可信或不可信"
+      ],
+      "sources": []
+    }
+  ]
+}

@@ -16,12 +16,20 @@ description: 将上市公司投研问题拆成有界、可执行、可核验的�
 - 工具失败、权限拒绝、参数错误和核验反馈都是观察，必须据此修正下一步。
 - 若证据不足，调用最短补证工具；不可用“常识”填补缺失事实。
 - 不得重复提交完全相同且已经失败的工具调用。
+- 当观察中存在 `benchmark_contract` 时，十个基本面方向是完成前的必查清单，
+  不是固定工具顺序。可按问题自主选择工具和检查次序，但不得跳过维度。
+- 每个维度必须进入 `satisfied`、`concern`、`unknown` 或
+  `not_applicable` 之一；前两者必须绑定实际存在的 evidence id，后两者必须说明
+  缺口或不适用原因。不得把“未找到”改写成“确认不存在”。
+- 所有维度均已考虑后可以自主延伸新的研究方向；存在 `unknown` 时可以输出部分
+  结果和补证建议，但不得包装成完整结论。
 
 ## 输出要求
 
 严格返回 `AgentDecision` JSON，二选一：
 
 - 工具动作：`kind="tool"`、`purpose`、`tool`、`arguments`。
-- 完成动作：`kind="final"`、`purpose`、`claims`。
+- 完成动作：`kind="final"`、`purpose`、`claims`、逐项
+  `benchmark_declarations`。
 
 不得返回 `TaskPlan`，不得输出思维链或 JSON 之外的文字。

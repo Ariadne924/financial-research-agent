@@ -1,9 +1,9 @@
-# -*- coding: utf-8 -*-
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from tools.dev import check_project, find_exposed_secrets, find_format_violations
+from tools.dev import check_project, find_exposed_secrets, find_format_violations, main
 
 
 class ProjectCheckTests(unittest.TestCase):
@@ -58,6 +58,36 @@ class ProjectCheckTests(unittest.TestCase):
             findings = find_format_violations(root)
 
         self.assertEqual(len(findings), 3)
+
+    @patch("tools.dev._run", return_value=0)
+    def test_model_reliability_command_uses_versioned_module(self, run):
+        self.assertEqual(main(["model-reliability"]), 0)
+        self.assertIn("tools.model_reliability", run.call_args.args[0])
+
+    @patch("tools.dev._run", return_value=0)
+    def test_corpus_index_command_uses_versioned_retrieval_module(self, run):
+        self.assertEqual(main(["corpus-index"]), 0)
+        self.assertIn("tools.corpus_retrieval", run.call_args.args[0])
+
+    @patch("tools.dev._run", return_value=0)
+    def test_period_financials_command_uses_period_dataset_builder(self, run):
+        self.assertEqual(main(["period-financials"]), 0)
+        self.assertIn("tools.period_financials", run.call_args.args[0])
+
+    @patch("tools.dev._run", return_value=0)
+    def test_rag_eval_command_uses_golden_set_module(self, run):
+        self.assertEqual(main(["rag-eval"]), 0)
+        self.assertIn("tests.golden_set.evaluate_rag", run.call_args.args[0])
+
+    @patch("tools.dev._run", return_value=0)
+    def test_rating_index_command_uses_versioned_fact_store(self, run):
+        self.assertEqual(main(["rating-index"]), 0)
+        self.assertIn("tools.rating_fact_store", run.call_args.args[0])
+
+    @patch("tools.dev._run", return_value=0)
+    def test_rating_eval_command_uses_golden_set_module(self, run):
+        self.assertEqual(main(["rating-eval"]), 0)
+        self.assertIn("tests.golden_set.evaluate_rating_credibility", run.call_args.args[0])
 
 
 if __name__ == "__main__":

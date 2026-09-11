@@ -28,34 +28,23 @@ def verify_dcf_logic(
         SelfVerificationItem(
             question="WACC 是否落在已披露的行业合理区间？",
             passed=wacc_passed,
-            reasoning=(
-                f"WACC={wacc:.2%}，行业依据区间为 "
-                f"{low_wacc:.2%}–{high_wacc:.2%}。"
-            ),
+            reasoning=(f"WACC={wacc:.2%}，行业依据区间为 {low_wacc:.2%}–{high_wacc:.2%}。"),
         ),
         SelfVerificationItem(
             question="永续增长率是否未超过长期 GDP 增速依据？",
             passed=terminal_growth <= long_term_gdp_growth,
             reasoning=(
-                f"永续增长率={terminal_growth:.2%}，长期 GDP 增速上限="
-                f"{long_term_gdp_growth:.2%}。"
+                f"永续增长率={terminal_growth:.2%}，长期 GDP 增速上限={long_term_gdp_growth:.2%}。"
             ),
         ),
     ]
-    if (
-        projected_working_capital_days is not None
-        and historical_working_capital_days
-    ):
+    if projected_working_capital_days is not None and historical_working_capital_days:
         historical_low = min(historical_working_capital_days)
         historical_high = max(historical_working_capital_days)
         checks.append(
             SelfVerificationItem(
                 question="营运资本假设是否与历史周转天数区间一致？",
-                passed=(
-                    historical_low
-                    <= projected_working_capital_days
-                    <= historical_high
-                ),
+                passed=(historical_low <= projected_working_capital_days <= historical_high),
                 reasoning=(
                     f"预测周转天数={projected_working_capital_days:.1f}，"
                     f"历史区间={historical_low:.1f}–{historical_high:.1f}。"
@@ -83,10 +72,7 @@ def verify_comparable_logic(
         SelfVerificationItem(
             question="所选 P/E 倍数是否落在已披露行业区间？",
             passed=multiples_in_range,
-            reasoning=(
-                f"采用倍数={list(pe_multiples)}，行业依据区间="
-                f"{low_pe:g}–{high_pe:g} 倍。"
-            ),
+            reasoning=(f"采用倍数={list(pe_multiples)}，行业依据区间={low_pe:g}–{high_pe:g} 倍。"),
         ),
         SelfVerificationItem(
             question="可比倍数样本是否至少覆盖三个观测值？",

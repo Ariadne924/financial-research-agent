@@ -81,21 +81,15 @@ class DCFAgent(BaseAgent):
         )
         pv_terminal = present_value(terminal_value, wacc, len(inputs.cash_flows))
         enterprise_value = sum_financial_values([pv_explicit, pv_terminal])
-        equity_value = equity_value_from_enterprise(
-            enterprise_value, inputs.cash, inputs.debt
-        )
+        equity_value = equity_value_from_enterprise(enterprise_value, inputs.cash, inputs.debt)
         value_per_share = per_share_value(equity_value, inputs.shares)
         self_verification = verify_dcf_logic(
             wacc=wacc,
             industry_wacc_range=inputs.industry_wacc_range,
             terminal_growth=inputs.terminal_growth,
             long_term_gdp_growth=inputs.long_term_gdp_growth,
-            projected_working_capital_days=(
-                inputs.projected_working_capital_days
-            ),
-            historical_working_capital_days=(
-                inputs.historical_working_capital_days
-            ),
+            projected_working_capital_days=(inputs.projected_working_capital_days),
+            historical_working_capital_days=(inputs.historical_working_capital_days),
         )
         answer = {
             "method": "FCFF",

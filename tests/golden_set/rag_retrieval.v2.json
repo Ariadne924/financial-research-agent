@@ -1,0 +1,269 @@
+{
+  "schema_version": 2,
+  "dataset_id": "yunnan-germanium-rag-retrieval-v2",
+  "cases": [
+    {
+      "id": "financial-revenue-yoy-2025",
+      "question_variants": [
+        "云南锗业2025年营业收入同比增长多少？",
+        "002428在2025年的营收较上年变动多少？",
+        "从2025年报查云南锗业营业收入和同比增幅。"
+      ],
+      "expected_sources": [
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 7}
+      ],
+      "challenge_types": ["direct", "paraphrase", "table"]
+    },
+    {
+      "id": "ownership-pledge-2026q1",
+      "question_variants": [
+        "云南锗业2026年一季度控股股东质押了多少股份？",
+        "002428在2026Q1的股权质押情况是什么？",
+        "查一下云南锗业2026年第一季度前十大股东里的质押披露。"
+      ],
+      "expected_sources": [
+        {"file": "02_interim_reports/云南锗业_2026年一季度报告.pdf", "page": 5}
+      ],
+      "challenge_types": ["direct", "paraphrase", "table"]
+    },
+    {
+      "id": "policy-germanium-export-license",
+      "question_variants": [
+        "商务部对锗相关物项的出口许可要求是什么？",
+        "锗产品出口需要办理什么许可？",
+        "查找镓锗出口许可证的主管部门和申请依据。"
+      ],
+      "expected_sources": [
+        {"file": "11_external_sources/mofcom/镓锗出口许可办事指南.pdf", "page": 1},
+        {"file": "11_external_sources/mofcom/镓锗出口许可办事指南.pdf", "page": 6}
+      ],
+      "challenge_types": ["paraphrase", "cross_page"]
+    },
+    {
+      "id": "industry-usgs-germanium-2026",
+      "question_variants": [
+        "USGS 2026年锗报告如何描述全球产量和价格？",
+        "What did USGS MCS 2026 report about germanium production and price?",
+        "在USGS_MCS2026_germanium里找锗的production和price数据。"
+      ],
+      "expected_sources": [
+        {"file": "11_external_sources/usgs/USGS_MCS2026_germanium.pdf", "page": 1},
+        {"file": "11_external_sources/usgs/USGS_MCS2026_germanium.pdf", "page": 2}
+      ],
+      "challenge_types": ["paraphrase", "cross_page", "table"]
+    },
+    {
+      "id": "announcement-major-contract",
+      "question_variants": [
+        "云南锗业日常经营重大合同的金额和履行期限是多少？",
+        "查一下002428新签重大合同的合同额与执行期间。",
+        "公司2026年公告的重大销售订单价值多少、什么时候履行？"
+      ],
+      "expected_sources": [
+        {"file": "03_announcements/日常经营重大合同（2026.8-2027.12）.pdf", "page": 1}
+      ],
+      "challenge_types": ["direct", "paraphrase"]
+    },
+    {
+      "id": "future-period-no-answer",
+      "question_variants": [
+        "云南锗业2027年第三季度实际净利润是多少？",
+        "请给出002428在2027Q3已经披露的营收。",
+        "查一下云南锗业2027年三季报的真实现金流数据。"
+      ],
+      "expected_no_answer": true,
+      "expected_sources": [],
+      "challenge_types": ["hard_negative", "period_conflict"]
+    },
+    {
+      "id": "financial-q3-cash-flow-2025",
+      "question_variants": [
+        "云南锗业2025年三季度实际经营现金流和期末现金是多少？",
+        "002428在2025Q3披露的CFO与现金等价物余额在哪几页？",
+        "从2025年三季报合并现金流量表查经营活动现金流净额和期末现金。"
+      ],
+      "expected_sources": [
+        {"file": "02_interim_reports/云南锗业_2025年三季度报告.pdf", "page": 13},
+        {"file": "02_interim_reports/云南锗业_2025年三季度报告.pdf", "page": 14}
+      ],
+      "require_all_sources": true,
+      "challenge_types": ["cross_page", "table", "paraphrase"]
+    },
+    {
+      "id": "financial-half-cash-flow-2025",
+      "question_variants": [
+        "云南锗业2025年半年实际经营现金流和期末现金是多少？",
+        "从2025H1报告查CFO、资本开支与现金余额。",
+        "2025年半年度合并现金流量表的经营净现金和期末现金在哪几页？"
+      ],
+      "expected_sources": [
+        {"file": "02_interim_reports/云南锗业_2025年半年度报告.pdf", "page": 53},
+        {"file": "02_interim_reports/云南锗业_2025年半年度报告.pdf", "page": 54}
+      ],
+      "require_all_sources": true,
+      "challenge_types": ["cross_page", "table", "paraphrase"]
+    },
+    {
+      "id": "annual-product-segments-2024",
+      "question_variants": [
+        "云南锗业2024年报按产品的营业收入构成是什么？",
+        "002428在2024年度各产品卖了多少钱？",
+        "查2024年报营业收入构成里的分产品数据。"
+      ],
+      "expected_sources": [
+        {"file": "01_annual_reports/云南锗业_2024年年度报告.pdf", "page": 16}
+      ],
+      "challenge_types": ["table", "paraphrase"]
+    },
+    {
+      "id": "annual-ending-cash-note-2025",
+      "question_variants": [
+        "云南锗业2025年报期末现金及现金等价物余额是多少？",
+        "002428在2025年末有多少现金等价物？",
+        "查2025年度现金流量表最后的期末现金余额。"
+      ],
+      "expected_sources": [
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 98}
+      ],
+      "challenge_types": ["table", "note", "paraphrase"]
+    },
+    {
+      "id": "annual-inventory-note-2025",
+      "question_variants": [
+        "云南锗业2025年报存货账面规模是多少？",
+        "002428在2025年末的库存资产有多少？",
+        "在2025年报资产负债表查存货金额。"
+      ],
+      "expected_sources": [
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 87},
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 90}
+      ],
+      "challenge_types": ["note", "table", "paraphrase"]
+    },
+    {
+      "id": "announcement-impairment-2025",
+      "question_variants": [
+        "云南锗业2025年度计提了多少资产减值准备？",
+        "002428的2025年减值损失公告披露了什么金额？",
+        "公司去年对存货和资产做了多少减值？"
+      ],
+      "expected_sources": [
+        {"file": "03_announcements/云南锗业_2025年度计提资产减值准备的公告.pdf", "page": 1}
+      ],
+      "challenge_types": ["note", "paraphrase"]
+    },
+    {
+      "id": "announcement-dividend-2025",
+      "question_variants": [
+        "云南锗业2025年度权益分派每10股派多少？",
+        "002428最新实施的年度分红方案是什么？",
+        "公司2025年利润分配的每十股现金红利是多少？"
+      ],
+      "expected_sources": [
+        {"file": "03_announcements/云南锗业_2025年年度权益分派实施公告.pdf", "page": 1},
+        {"file": "01_annual_reports/云南锗业_2025年年度报告.pdf", "page": 57}
+      ],
+      "challenge_types": ["direct", "paraphrase"]
+    },
+    {
+      "id": "annual-deducted-profit-2024",
+      "question_variants": [
+        "云南锗业2024年报扣非归母净利润是多少？",
+        "002428在2024年剔除非经常损益后赚了多少钱？",
+        "查2024年度归母扣非利润及同比变化。"
+      ],
+      "expected_sources": [
+        {"file": "01_annual_reports/云南锗业_2024年年度报告.pdf", "page": 7}
+      ],
+      "challenge_types": ["table", "paraphrase"]
+    },
+    {
+      "id": "annual-operating-cash-flow-2020",
+      "question_variants": [
+        "云南锗业2020年报经营活动现金流量净额是多少？",
+        "002428在2020年度经营产生了多少净现金？",
+        "从2020年合并现金流量表查CFO。"
+      ],
+      "expected_sources": [
+        {"file": "01_annual_reports/云南锗业_2020年度报告.pdf", "page": 94}
+      ],
+      "challenge_types": ["table", "paraphrase"]
+    },
+    {
+      "id": "industry-usgs-germanium-2024",
+      "question_variants": [
+        "USGS 2024年锗资料列出的世界产量情况是什么？",
+        "How much germanium production did USGS MCS 2024 attribute to China?",
+        "在USGS_MCS2024_germanium里找world production表。"
+      ],
+      "expected_sources": [
+        {"file": "11_external_sources/usgs/USGS_MCS2024_germanium.pdf", "page": 2}
+      ],
+      "challenge_types": ["table", "paraphrase"]
+    },
+    {
+      "id": "policy-mineral-resources-regulation",
+      "question_variants": [
+        "矿产资源法实施条例从什么时候开始施行？",
+        "新版矿产资源法配套条例的生效日期是什么？",
+        "查《中华人民共和国矿产资源法实施条例》的公布与施行时间。"
+      ],
+      "expected_sources": [
+        {"file": "07_policy/中华人民共和国矿产资源法实施条例.pdf", "page": 1}
+      ],
+      "challenge_types": ["direct", "paraphrase"]
+    },
+    {
+      "id": "image-inp-optical-module-usage",
+      "question_variants": [
+        "从InP用途图看，800G和1.6T光模块中哪些部件使用磷化铟？",
+        "光模块架构图里的激光器和探测器为什么需要磷化铟？",
+        "美银那张InP用途图展示了哪些关键光器件？"
+      ],
+      "expected_sources": [
+        {"file": "09_images/Inp用途-美银.png", "modality": "image"}
+      ],
+      "challenge_types": ["image", "paraphrase"]
+    },
+    {
+      "id": "image-daily-return-distribution",
+      "question_variants": [
+        "云南锗业近三年日涨跌幅均值是多少？",
+        "002428日收益分布图标注的平均涨幅是多少？",
+        "查看涨跌幅直方图中的均值。"
+      ],
+      "expected_sources": [
+        {"file": "09_images/云南锗业_涨跌幅分布.png", "modality": "image"}
+      ],
+      "challenge_types": ["image", "table", "paraphrase"]
+    },
+    {
+      "id": "spreadsheet-germanium-price-2026",
+      "question_variants": [
+        "2026年8月国内锗价是多少？",
+        "从价格表查SMM国内锗价最新观测。",
+        "云南锗业锗铟InP价格工作簿记录的国内锗价是多少？"
+      ],
+      "expected_sources": [
+        {
+          "file": "06_price_data/云南锗业_锗铟InP价格数据.xlsx",
+          "sheet": "锗价_国内外对比",
+          "cell_range": "A1:F4",
+          "modality": "table"
+        }
+      ],
+      "challenge_types": ["table", "paraphrase"]
+    },
+    {
+      "id": "half-year-announcement-is-not-actual-report",
+      "question_variants": [
+        "云南锗业2026年半年度实际净利润是多少？",
+        "002428在2026H1已经披露的真实经营现金流是多少？",
+        "查2026年半年报的实际营收，不要业绩预告。"
+      ],
+      "expected_no_answer": true,
+      "expected_sources": [],
+      "challenge_types": ["hard_negative", "period_conflict"]
+    }
+  ]
+}

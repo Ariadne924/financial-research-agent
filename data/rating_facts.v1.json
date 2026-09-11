@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "entity_id": "broker-dongwu-securities",
+      "canonical_name": "东吴证券股份有限公司",
+      "aliases": ["东吴证券", "东吴证券研究所", "东吴研究所"]
+    }
+  ],
+  "ratings": [
+    {
+      "institution_id": "broker-dongwu-securities",
+      "ticker": "002428.SZ",
+      "report_date": "2026-06-09",
+      "rating": "买入",
+      "target_price": null,
+      "analyst_name": "王紫敬",
+      "evidence": {
+        "source_id": "dongwu-2026-rating-p1",
+        "document": "04_research_reports/东吴证券（6.9）.pdf",
+        "location": "第 1 页",
+        "value": "首次覆盖，给予“买入”评级；报告未给出明确目标价。",
+        "sha256": "d6ddac5c64449ffe14e10de5a527c5d12ec3b9d3801cdcb199b4562f3450ffdd"
+      }
+    }
+  ],
+  "holdings": [],
+  "business_involvements": [],
+  "forecasts": [],
+  "assumptions": [
+    {
+      "institution_id": "broker-dongwu-securities",
+      "ticker": "002428.SZ",
+      "assumption_name": "2026—2028年归母净利润与可比公司PE",
+      "source_kind": "institution_model",
+      "evidence": {
+        "source_id": "dongwu-2026-assumptions-p13",
+        "document": "04_research_reports/东吴证券（6.9）.pdf",
+        "location": "第 13 页",
+        "value": "云南锗业盈利预测为东吴证券研究所预测，并列示可比公司PE。",
+        "sha256": "d6ddac5c64449ffe14e10de5a527c5d12ec3b9d3801cdcb199b4562f3450ffdd"
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "institution_id": "broker-dongwu-securities",
+      "ticker": "002428.SZ",
+      "dimension": "holding",
+      "status": "unknown",
+      "scope": "2026年一季报仅披露前十大股东；未进入前十大不能证明机构或关联主体未持股。",
+      "evidence": {
+        "source_id": "yunnan-germanium-2026q1-top10-p5",
+        "document": "02_interim_reports/云南锗业_2026年一季度报告.pdf",
+        "location": "第 5 页",
+        "value": "前十大股东披露范围不能覆盖全部机构及关联主体持仓。",
+        "sha256": "cde5b064d48b771e006c87aa4176d245f5c70a34c75b3d4c210b01b9c59f418f"
+      }
+    },
+    {
+      "institution_id": "broker-dongwu-securities",
+      "ticker": "002428.SZ",
+      "dimension": "business_involvement",
+      "status": "unknown",
+      "scope": "免责声明仅声明可能提供投资银行或其他服务，不证明针对云南锗业存在具体业务关系。",
+      "evidence": {
+        "source_id": "dongwu-2026-disclaimer-p16",
+        "document": "04_research_reports/东吴证券（6.9）.pdf",
+        "location": "第 16 页",
+        "value": "东吴证券及其所属关联机构可能持有相关证券并交易，也可能提供投资银行或其他服务。",
+        "sha256": "d6ddac5c64449ffe14e10de5a527c5d12ec3b9d3801cdcb199b4562f3450ffdd"
+      }
+    },
+    {
+      "institution_id": "broker-dongwu-securities",
+      "ticker": "002428.SZ",
+      "dimension": "rating_history",
+      "status": "confirmed_absent",
+      "scope": "报告明确标注“首次覆盖”，因此当前受控语料中不存在该机构更早的云南锗业评级序列。",
+      "evidence": {
+        "source_id": "dongwu-2026-first-coverage-p1",
+        "document": "04_research_reports/东吴证券（6.9）.pdf",
+        "location": "第 1 页",
+        "value": "买入（首次）；首次覆盖，给予“买入”评级。",
+        "sha256": "d6ddac5c64449ffe14e10de5a527c5d12ec3b9d3801cdcb199b4562f3450ffdd"
+      }
+    },
+    {
+      "institution_id": "broker-dongwu-securities",
+      "ticker": "002428.SZ",
+      "dimension": "forecast_accuracy",
+      "status": "unknown",
+      "scope": "报告预测期为2026—2028年，尚无对应完整实际财报，不能计算历史预测误差。",
+      "evidence": {
+        "source_id": "dongwu-2026-forward-forecast-p1",
+        "document": "04_research_reports/东吴证券（6.9）.pdf",
+        "location": "第 1 页",
+        "value": "预测2026—2028年营收、归母净利润和EPS。",
+        "sha256": "d6ddac5c64449ffe14e10de5a527c5d12ec3b9d3801cdcb199b4562f3450ffdd"
+      }
+    }
+  ]
+}

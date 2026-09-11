@@ -1,14 +1,13 @@
-# -*- coding: utf-8 -*-
 """Single local-development entry point for checks, tests and the web app."""
 
-from dataclasses import dataclass
 import argparse
 import importlib.util
-from pathlib import Path
 import re
 import subprocess
 import sys
-from typing import Iterable, Sequence, Tuple
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SUPPORTED_MIN = (3, 11)
@@ -32,15 +31,15 @@ SECRET_PATTERN = re.compile(
 
 @dataclass(frozen=True)
 class CheckReport:
-    errors: Tuple[str, ...]
-    warnings: Tuple[str, ...] = ()
+    errors: tuple[str, ...]
+    warnings: tuple[str, ...] = ()
 
     @property
     def ok(self) -> bool:
         return not self.errors
 
 
-def check_project(root: Path, python_version: Tuple[int, int]) -> CheckReport:
+def check_project(root: Path, python_version: tuple[int, int]) -> CheckReport:
     errors = []
     if not (SUPPORTED_MIN <= python_version < SUPPORTED_MAX):
         errors.append(
@@ -53,7 +52,7 @@ def check_project(root: Path, python_version: Tuple[int, int]) -> CheckReport:
     return CheckReport(tuple(errors))
 
 
-def find_exposed_secrets(root: Path) -> Tuple[str, ...]:
+def find_exposed_secrets(root: Path) -> tuple[str, ...]:
     findings = []
     ignored_parts = {".venv", ".git", "__pycache__", "logs"}
     allowed_suffixes = {".py", ".json", ".toml", ".yaml", ".yml", ".ps1", ".bat"}
@@ -72,7 +71,7 @@ def find_exposed_secrets(root: Path) -> Tuple[str, ...]:
     return tuple(findings)
 
 
-def find_format_violations(root: Path) -> Tuple[str, ...]:
+def find_format_violations(root: Path) -> tuple[str, ...]:
     findings = []
     ignored_parts = {".venv", ".git", "__pycache__", "logs", "data"}
     for path in root.rglob("*.py"):
@@ -95,7 +94,8 @@ def find_format_violations(root: Path) -> Tuple[str, ...]:
 def _run(args: Sequence[str]) -> int:
     print("+", " ".join(args))
     try:
-        return subprocess.run(args, cwd=ROOT, check=False).returncode
+        # Every command comes from the closed argparse choices below; user text is never executed.
+        return subprocess.run(args, cwd=ROOT, check=False).returncode  # noqa: S603
     except OSError as exc:
         print(f"[错误] 无法启动质量工具 {args[2] if len(args) > 2 else args[0]}：{exc}")
         print("        请确认依赖来自 requirements-dev.lock，或在 CI 中重试。")
@@ -156,10 +156,25 @@ def command_quality() -> int:
             [
                 sys.executable,
                 "-m",
-                "flake8",
+                "ruff",
+                "check",
                 "agent",
                 "computation",
                 "config",
+                "financial_core",
+                "tools",
+                "web",
+            ],
+            [
+                sys.executable,
+                "-m",
+                "ruff",
+                "format",
+                "--check",
+                "agent",
+                "computation",
+                "config",
+                "financial_core",
                 "tools",
                 "web",
             ],
@@ -171,6 +186,7 @@ def command_quality() -> int:
                 "agent",
                 "computation",
                 "config",
+                "financial_core",
                 "tools",
                 "web",
             ],
@@ -182,7 +198,24 @@ def command_quality() -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="金融投研智能体开发入口")
-    parser.add_argument("command", choices=("check", "test", "quality", "web", "pipeline"))
+    parser.add_argument(
+        "command",
+        choices=(
+            "check",
+            "test",
+            "quality",
+            "web",
+            "pipeline",
+            "benchmark",
+            "pe-history",
+            "model-reliability",
+            "corpus-index",
+            "period-financials",
+            "rag-eval",
+            "rating-index",
+            "rating-eval",
+        ),
+    )
     args = parser.parse_args(argv)
     if args.command == "check":
         return command_check()
@@ -192,6 +225,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         return command_quality()
     if args.command == "web":
         return _run([sys.executable, "-m", "streamlit", "run", "web/app.py"])
+    if args.command == "benchmark":
+        return _run([sys.executable, "-m", "computation.ml_benchmark"])
+    if args.command == "pe-history":
+        return _run([sys.executable, "-m", "tools.pe_history_fetcher"])
+    if args.command == "model-reliability":
+        return _run([sys.executable, "-m", "tools.model_reliability"])
+    if args.command == "corpus-index":
+        return _run([sys.executable, "-m", "tools.corpus_retrieval"])
+    if args.command == "period-financials":
+        return _run([sys.executable, "-m", "tools.period_financials"])
+    if args.command == "rag-eval":
+        return _run([sys.executable, "-m", "tests.golden_set.evaluate_rag"])
+    if args.command == "rating-index":
+        return _run([sys.executable, "-m", "tools.rating_fact_store"])
+    if args.command == "rating-eval":
+        return _run([sys.executable, "-m", "tests.golden_set.evaluate_rating_credibility"])
     return _run([sys.executable, "-m", "agent.pipeline"])
 
 

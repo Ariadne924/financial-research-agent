@@ -38,6 +38,7 @@ class AgentRunPresenterTests(unittest.TestCase):
                 },
             ),
             RunEvent(kind="verification", stage="turn-2", status="success"),
+            RunEvent(kind="benchmark", stage="turn-2", status="success"),
             RunEvent(kind="run_finished", stage="run", status="success"),
         ]
 

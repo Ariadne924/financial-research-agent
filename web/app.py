@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """金融投研智能体 · Web 前端（Streamlit）。
 
 运行方式（项目根目录）：
@@ -14,22 +13,29 @@
 import json
 from pathlib import Path
 
-import plotly.graph_objects as go
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from agent.factory import build_research_agent
 from agent.schemas import ResearchTask, RunEvent
-from computation.pe_history import load_pe_history
+from computation.model_profile import build_model_profile
+from computation.pe_history import load_pe_history, normalize_pe_history_view
 from config import settings
-from web.evidence import EvidenceError, EvidenceRef, EvidenceStore
 from web.agent_run_view import AgentRunPresenter
+from web.evidence import EvidenceError, EvidenceRef, EvidenceStore
 from web.news_feed import NewsFeedError, load_news_feed
-from web.period_comparison import load_period_snapshots
+from web.period_comparison import METRIC_LABELS, load_period_dataset, metric_rows, select_views
 from web.research_graph import GraphContractError, load_research_graph
 from web.research_snapshot import SnapshotError, load_research_snapshot
-from web.shareholders import diff_snapshots, load_shareholder_series, pledge_exposure, snapshot_metrics
+from web.shareholders import (
+    diff_snapshots,
+    load_shareholder_series,
+    pledge_exposure,
+    snapshot_metrics,
+)
 from web.subsidiary_profit import load_subsidiary_profit, subsidiary_treemap_nodes
+from web.trusted_evidence import render_trusted_evidence_workspace
 
 ROOT = settings.BASE_DIR
 OUT = settings.OUTPUT_DIR
@@ -60,9 +66,10 @@ def load_shareholders():
     return load_shareholder_series(settings.DATA_DIR / "shareholders.v1.json")
 
 
-@st.cache_data(show_spinner=False)
 def load_pe_view():
-    return load_pe_history()
+    # The file is small; avoiding a wrapper cache prevents stale pre-contract
+    # dictionaries from surviving imported PE-model changes across hot reloads.
+    return normalize_pe_history_view(load_pe_history())
 
 
 @st.cache_resource(show_spinner=False)
@@ -76,13 +83,11 @@ def load_news():
 
 
 @st.cache_data(show_spinner=False)
-def load_interim_periods():
-    artifact = settings.DATA_DIR / "interim_financials.v1.json"
-    if artifact.exists():
-        payload = json.loads(artifact.read_text(encoding="utf-8"))
-        if payload.get("schema_version") == 1:
-            return payload["snapshots"]
-    return load_period_snapshots(sorted((settings.DATA_DIR / "02_interim_reports").glob("*.pdf")))
+def load_interim_dataset():
+    artifact = settings.DATA_DIR / "interim_financials.v2.json"
+    if not artifact.exists():
+        raise ValueError("缺少财务期间数据，请运行 .\\dev.ps1 period-financials。")
+    return load_period_dataset(artifact)
 
 
 @st.cache_data(show_spinner=False)
@@ -131,6 +136,191 @@ def build_color_map(reports, dark: bool):
             if s["type"] in ("product", "industry") and s["name"] not in names:
                 names.append(s["name"])
     return {n: palette[i % len(palette)] for i, n in enumerate(names)}
+
+
+CLAIM_KIND_LABELS = {"fact": "事实", "inference": "推论", "opinion": "观点"}
+
+
+def _agent_evidence_index(result):
+    """Index tool evidence once so conclusions can point to human-readable sources."""
+    return {
+        evidence["id"]: evidence
+        for tool_result in result.get("tool_results", [])
+        for evidence in tool_result.get("evidence", [])
+    }
+
+
+def render_agent_visualization(result):
+    """Render the most decision-relevant deterministic Python chart available."""
+    for tool_result in result.get("tool_results", []):
+        network = tool_result.get("output", {}).get("relationship_network")
+        if not network:
+            continue
+        question = network.get("question") or "云南锗业的关系与风险传导"
+        view = load_graph().query(question, max_nodes=20)
+        focus_id = view.matched_node_ids[0] if len(view.matched_node_ids) == 1 else None
+        st.plotly_chart(
+            transmission_chart(view, dark, focus_id),
+            width="stretch",
+            key="agent_relationship_network",
+        )
+        node_labels = {node.id: node.label for node in view.nodes}
+        direction_labels = {"positive": "正向", "negative": "负向", "mixed": "双向"}
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "传导关系": f"{node_labels[edge.source]} → {node_labels[edge.target]}",
+                        "方向": direction_labels[edge.direction],
+                        "机制": edge.mechanism,
+                        "受影响指标": "、".join(edge.affected_metrics),
+                        "置信度": edge.confidence,
+                        "反证条件": edge.falsifier,
+                    }
+                    for edge in view.edges
+                ]
+            ),
+            width="stretch",
+            hide_index=True,
+        )
+        disclosures = network.get("source_disclosures", [])
+        if disclosures:
+            with st.expander(
+                f"来源利益披露 · {len(disclosures)} 项",
+                icon=":material/gavel:",
+            ):
+                for item in disclosures:
+                    st.warning(
+                        f"{item.get('publisher') or '研究来源'}："
+                        f"{item.get('disclosure') or '存在一般性利益披露。'}"
+                        "该披露只用于提示来源风险，不证明标的存在具体利益冲突。"
+                    )
+        st.caption("节点、传导边与反证条件均来自受控语料；模型不能在运行时新增关系。")
+        return True
+
+    for tool_result in result.get("tool_results", []):
+        output = tool_result.get("output", {})
+        sensitivity = output.get("sensitivity")
+        if sensitivity and sensitivity.get("value_per_share_matrix"):
+            wacc = [f"{value:.1%}" for value in sensitivity["wacc_values"]]
+            growth = [f"{value:.1%}" for value in sensitivity["terminal_growth_values"]]
+            matrix = sensitivity["value_per_share_matrix"]
+            figure = go.Figure(
+                go.Heatmap(
+                    z=matrix,
+                    x=growth,
+                    y=wacc,
+                    colorscale="RdYlGn",
+                    text=[[f"{value:.2f}" for value in row] for row in matrix],
+                    texttemplate="%{text}",
+                    hovertemplate="WACC %{y}<br>永续增长率 %{x}<br>每股价值 %{z:.2f} 元<extra></extra>",
+                    colorbar=dict(title="元/股"),
+                )
+            )
+            figure.update_layout(
+                title="DCF：WACC × 永续增长率敏感性",
+                xaxis_title="永续增长率",
+                yaxis_title="WACC",
+                margin=dict(l=30, r=20, t=55, b=35),
+                height=430,
+            )
+            st.plotly_chart(figure, width="stretch", key="agent_dcf_sensitivity")
+            st.caption("图表由确定性 Python 计算产物生成；模型只负责解释，不直接生成数值。")
+            return True
+
+        headline = output.get("headline_fields")
+        if headline:
+            labels = {
+                "revenue": "营业收入",
+                "net_profit_attr": "归母净利润",
+                "net_profit_deducted": "扣非净利润",
+                "op_cash_flow": "经营现金流",
+            }
+            rows = [
+                {
+                    "指标": labels[key],
+                    "金额（亿元）": value.get("value", 0) / 1e8,
+                }
+                for key, value in headline.items()
+                if key in labels and value.get("value") is not None
+            ]
+            if rows:
+                frame = pd.DataFrame(rows)
+                figure = go.Figure(
+                    go.Bar(
+                        x=frame["指标"],
+                        y=frame["金额（亿元）"],
+                        marker_color=CAT_LIGHT[: len(frame)],
+                        hovertemplate="%{x}<br>%{y:.2f} 亿元<extra></extra>",
+                    )
+                )
+                figure.update_layout(
+                    title="本次调用财报中的关键金额",
+                    yaxis_title="亿元",
+                    margin=dict(l=30, r=20, t=55, b=35),
+                    height=380,
+                )
+                st.plotly_chart(figure, width="stretch", key="agent_financial_summary")
+                st.caption("图表直接读取结构化财报字段，未让模型补写或改写数值。")
+                return True
+    return False
+
+
+def render_agent_risks(result):
+    """Render a compact risk register only when the risk tool was selected."""
+    register = None
+    model_benchmark = None
+    for tool_result in result.get("tool_results", []):
+        output = tool_result.get("output", {})
+        candidate = output.get("risk_register")
+        if candidate:
+            register = candidate
+            model_benchmark = output.get("model_benchmark")
+            break
+    if not register:
+        return False
+
+    risks = register.get("risks", [])
+    if not risks:
+        return False
+    st.subheader("主要风险")
+    level_labels = {"high": "高", "medium": "中", "low": "低"}
+    top_rows = [
+        {
+            "优先级": level_labels.get(item["priority"], item["priority"]),
+            "风险": item["title"],
+            "状态": item["status"],
+            "事实或关联": item["fact_pattern"],
+            "监测": "、".join(item.get("monitoring", [])[:3]),
+        }
+        for item in risks[:3]
+    ]
+    st.dataframe(pd.DataFrame(top_rows), width="stretch", hide_index=True)
+    st.caption("优先级用于人工复核排序，不是未经校准的风险概率。")
+    with st.expander(
+        f"完整风险登记表 · {len(risks)} 项",
+        icon=":material/warning:",
+    ):
+        for item in risks:
+            st.markdown(f"**{item['title']}** · {item['status']}")
+            st.markdown(f"- 传导机制：{item['mechanism']}")
+            st.markdown(f"- 触发条件：{item['trigger_condition']}")
+            st.markdown(f"- 反证条件：{item['falsifier']}")
+        for limitation in register.get("limitations", []):
+            st.caption(f"限制：{limitation}")
+        if model_benchmark:
+            benchmark = model_benchmark.get("report", {})
+            st.markdown("**模型评测门**")
+            st.caption(
+                f"产物 {model_benchmark.get('artifact_status', 'unknown')} · "
+                f"状态 {benchmark.get('status', 'unknown')} · "
+                f"样本 {benchmark.get('sample_count', 0)} · "
+                f"上线允许 {benchmark.get('promotion', {}).get('allowed', False)}"
+            )
+            gaps = benchmark.get("gaps", [])
+            if gaps:
+                st.warning(gaps[0], icon=":material/database:")
+    return True
 
 
 # ---------------- 图表 ----------------
@@ -267,9 +457,17 @@ def transmission_chart(view, dark: bool, focus_id: str | None = None):
     nodes = {node.id: node for node in view.nodes}
     colors = {"positive": "#16856b", "negative": "#c94f4f", "mixed": "#b07a1b"}
     labels = {"positive": "正向", "negative": "负向", "mixed": "双向"}
-    center_id = focus_id if focus_id in nodes else ("yunnan_germanium" if "yunnan_germanium" in nodes else next(iter(nodes)))
-    others = sorted((node_id for node_id in nodes if node_id != center_id), key=lambda item: (nodes[item].kind, nodes[item].label))
+    center_id = (
+        focus_id
+        if focus_id in nodes
+        else ("yunnan_germanium" if "yunnan_germanium" in nodes else next(iter(nodes)))
+    )
+    others = sorted(
+        (node_id for node_id in nodes if node_id != center_id),
+        key=lambda item: (nodes[item].kind, nodes[item].label),
+    )
     import math
+
     positions = {center_id: (0.0, 0.0)}
     for index, node_id in enumerate(others):
         angle = 2 * math.pi * index / max(len(others), 1) + math.pi / 2
@@ -288,8 +486,11 @@ def transmission_chart(view, dark: bool, focus_id: str | None = None):
                 line=dict(color=color, width=3),
                 hoverinfo="text",
                 text=[
-                    f"{edge.label}（{labels[edge.direction]}）<br>{edge.thesis}<br>监测：{edge.monitoring}"
-                ] * 2,
+                    f"{edge.label}（{labels[edge.direction]}）<br>机制：{edge.mechanism}"
+                    f"<br>影响：{'、'.join(edge.affected_metrics)}"
+                    f"<br>监测：{edge.monitoring}<br>反证：{edge.falsifier}"
+                ]
+                * 2,
                 showlegend=False,
             )
         )
@@ -309,9 +510,14 @@ def transmission_chart(view, dark: bool, focus_id: str | None = None):
             arrowcolor=color,
         )
         fig.add_annotation(
-            x=(sx + tx) / 2, y=(sy + ty) / 2, text=f"{edge.label} · {labels[edge.direction]}",
-            showarrow=False, bgcolor="rgba(255,255,255,.88)" if not dark else "rgba(20,30,42,.88)",
-            bordercolor=color, borderwidth=1, font=dict(size=10, color=INK_DARK if dark else INK_LIGHT),
+            x=(sx + tx) / 2,
+            y=(sy + ty) / 2,
+            text=f"{edge.label} · {labels[edge.direction]}",
+            showarrow=False,
+            bgcolor="rgba(255,255,255,.88)" if not dark else "rgba(20,30,42,.88)",
+            bordercolor=color,
+            borderwidth=1,
+            font=dict(size=10, color=INK_DARK if dark else INK_LIGHT),
         )
     kind_colors = {
         "policy": "#7356a8",
@@ -326,6 +532,7 @@ def transmission_chart(view, dark: bool, focus_id: str | None = None):
         "risk": "#c94f4f",
         "catalyst": "#e08b2c",
         "security": "#9c4f96",
+        "source": "#667085",
     }
     fig.add_trace(
         go.Scatter(
@@ -352,11 +559,19 @@ def transmission_chart(view, dark: bool, focus_id: str | None = None):
         xaxis=dict(visible=False),
         yaxis=dict(visible=False),
         hoverlabel=dict(align="left"),
-        annotations=list(fig.layout.annotations) + [dict(
-            x=0.01, y=0.01, xref="paper", yref="paper", showarrow=False, align="left",
-            text="绿=正向　红=负向　棕=双向｜点选聚焦后仅显示一跳关系",
-            font=dict(size=11, color=INK_DARK if dark else INK_LIGHT),
-        )],
+        annotations=list(fig.layout.annotations)
+        + [
+            dict(
+                x=0.01,
+                y=0.01,
+                xref="paper",
+                yref="paper",
+                showarrow=False,
+                align="left",
+                text="绿=正向　红=负向　棕=双向｜边均绑定机制、指标与反证条件",
+                font=dict(size=11, color=INK_DARK if dark else INK_LIGHT),
+            )
+        ],
     )
     return fig
 
@@ -453,35 +668,32 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab_agent, tab_ov, tab_seg, tab_model, tab_val, tab_holders, tab_news, tab_memo, tab_evidence, tab_src = st.tabs(
-    ["智能体任务", "决策总览", "业务与产业链", "模型与预测", "自主估值", "股东与质押风险", "权威媒体", "投资备忘录", "结论证据", "运行证据"]
+tab_agent, tab_conclusion, tab_analysis, tab_audit = st.tabs(
+    ["开始研究", "研究结论", "深度分析", "证据与审计"]
 )
 
+# Keep specialist views available without making each tool look like a separate product.
+# Multiple sections append to the same top-level tab in source order.
+tab_ov = tab_conclusion
+tab_memo = tab_conclusion
+tab_seg = tab_analysis
+tab_model = tab_analysis
+tab_val = tab_analysis
+tab_holders = tab_analysis
+tab_news = tab_analysis
+tab_evidence = tab_audit
+tab_src = tab_audit
 
-# ---- 智能体：任务 → 计划 → 工具 → 核验 → 运行清单 ----
+
+# ---- 智能体：问题 → 核心结论 → 证据；流程按需展开 ----
 with tab_agent:
-    st.markdown(
-        """
-<section class="agent-shell">
-  <div class="agent-kicker">CONTROLLED RESEARCH AGENT</div>
-  <h3>金融投研智能体</h3>
-  <p>从问题到结论的每一步都留下计划、工具、证据与核验记录。</p>
-  <div class="agent-flow">
-    <div class="agent-step">01 任务理解</div><div class="agent-step">02 生成计划</div>
-    <div class="agent-step">03 调用工具</div><div class="agent-step">04 证据核验</div>
-    <div class="agent-step">05 形成报告</div>
-  </div>
-</section>
-""",
-        unsafe_allow_html=True,
-    )
-    input_col, guard_col = st.columns([3, 2], gap="large")
-    with input_col:
-        st.markdown("#### 发起研究任务")
+    st.header("提出一个研究问题")
+    st.caption("系统先回答核心结论，再给出证据；计划、工具和运行日志默认折叠。")
+    with st.form("research_task_form", border=True):
         task_text = st.text_area(
             "研究问题",
             value="分析云南锗业最新年度的盈利质量与估值风险，并给出可推翻结论的条件。",
-            height=132,
+            height=120,
             help="建议写明公司、期间、关注指标和期望输出。",
         )
         output_kind = st.selectbox(
@@ -493,21 +705,16 @@ with tab_agent:
                 "fact_check": "事实核查",
             }.get,
         )
-        run_agent = st.button("开始研究", type="primary", width="stretch")
-    with guard_col:
-        st.markdown("#### 当前运行边界")
+        run_agent = st.form_submit_button(
+            "开始研究", type="primary", width="stretch", icon=":material/search:"
+        )
+
+    with st.expander("能力边界", icon=":material/shield:"):
         mode_text = "DeepSeek · LLM 核心推理" if settings.has_llm() else "确定性离线演示"
         st.markdown(
-            f'<div class="agent-guard"><b>推理模式</b><p>{mode_text}</p></div>',
-            unsafe_allow_html=True,
-        )
-        st.markdown(
-            '<div class="agent-guard"><b>工具边界</b><p>按问题域开放财报、估值、股东、子公司与权威媒体工具；未知工具拒绝，高风险工具需批准。</p></div>',
-            unsafe_allow_html=True,
-        )
-        st.markdown(
-            '<div class="agent-guard"><b>证据纪律</b><p>事实绑定来源；推论与观点必须包含反向验证条件。</p></div>',
-            unsafe_allow_html=True,
+            f"**当前模式：** {mode_text}  \n"
+            "**工具范围：** 财报、估值、股东、子公司与权威媒体白名单工具。  \n"
+            "**数值纪律：** 数值由 Python 工具计算；事实必须绑定来源，推论和观点必须给出反向验证条件。"
         )
 
     if run_agent:
@@ -515,47 +722,35 @@ with tab_agent:
             st.warning("请先输入至少 4 个字符的研究问题。")
         else:
             presenter = AgentRunPresenter()
-            st.markdown("#### 实时工作流")
-            live_progress = st.progress(0, text="准备运行")
-            live_status = st.status("正在理解任务…", expanded=True)
-            live_tools = st.empty()
-            live_sources = st.empty()
+            live_status = st.status("正在研究…", expanded=False)
+            with live_status:
+                live_progress = st.progress(0, text="准备运行")
 
             def render_event(event):
                 """Render best-effort telemetry without controlling agent success."""
                 try:
                     state = presenter.observe(event)
                     live_progress.progress(state.percent, text=state.label)
-                    live_status.write(
-                        f"{state.label} · `{event.stage}` · {event.status}"
-                    )
-                    if state.tools:
-                        live_tools.dataframe(
-                            pd.DataFrame(state.tools), width="stretch", hide_index=True
-                        )
-                    if state.sources:
-                        live_sources.dataframe(
-                            pd.DataFrame(state.sources), width="stretch", hide_index=True
-                        )
                 except Exception as exc:
-                    st.session_state["agent_telemetry_warning"] = (
-                        f"{type(exc).__name__}: {exc}"
-                    )
+                    st.session_state["agent_telemetry_warning"] = f"{type(exc).__name__}: {exc}"
 
             try:
                 agent_result = build_research_agent().run(
                     ResearchTask(question=task_text.strip(), output_kind=output_kind),
                     on_event=render_event,
                 )
-                final_state = "complete" if agent_result.status == "completed" else "error"
+                final_state = (
+                    "complete" if agent_result.status in {"completed", "degraded"} else "error"
+                )
+                status_labels = {
+                    "completed": "研究运行已完成",
+                    "degraded": "研究运行已完成（部分能力降级）",
+                    "failed": "研究运行停止，请查看原因",
+                }
                 live_status.update(
-                    label=(
-                        "研究运行已完成"
-                        if agent_result.status == "completed"
-                        else "研究运行停止，请查看原因"
-                    ),
+                    label=status_labels[agent_result.status],
                     state=final_state,
-                    expanded=agent_result.status != "completed",
+                    expanded=agent_result.status == "failed",
                 )
                 st.session_state["agent_result"] = agent_result.model_dump(mode="json")
             except Exception as exc:
@@ -567,17 +762,23 @@ with tab_agent:
 
     if "agent_result" in st.session_state:
         result = st.session_state["agent_result"]
-        st.divider()
-        st.markdown("### 本次研究运行")
+        st.header("研究回答")
         if result["status"] == "completed":
-            st.success("研究任务已完成，全部结论通过证据契约。")
+            st.success("回答已生成并完成证据核验。", icon=":material/check_circle:")
         elif result["status"] == "degraded":
-            st.warning("研究已生成，但部分结论需要补证；下方列出具体问题。")
+            if result.get("execution_mode") == "llm_core_fallback":
+                st.warning(
+                    "DeepSeek 暂时不可用；已自动切换至确定性工具链，"
+                    "以下结果仍可追溯，但模型推理部分未执行。",
+                    icon=":material/cloud_off:",
+                )
+            else:
+                st.warning("回答已生成，但部分结论需要补证。", icon=":material/warning:")
         else:
             st.error("研究任务未完成，请检查工具与模型调用记录。")
         if result.get("stop_reason") and result["stop_reason"] != "completed":
             stop_reason_labels = {
-                "model_connection_error": "模型服务连接失败",
+                "model_connection_error": "模型服务不可用，已尝试确定性降级",
                 "decision_error": "模型决策格式不符合契约",
                 "tool_call_limit_reached": "达到工具调用上限",
                 "turn_limit_reached": "达到最大决策轮数",
@@ -589,41 +790,79 @@ with tab_agent:
                     result["stop_reason"],
                 )
             )
-        issue_claim_ids = {
-            issue.get("claim_id")
-            for issue in result["verification"]["issues"]
-            if issue.get("claim_id")
-        }
-        verified_claims = max(0, len(result["claims"]) - len(issue_claim_ids))
-        status_cols = st.columns(4)
-        status_cols[0].metric("运行状态", result["status"])
-        status_cols[1].metric("执行模式", result["execution_mode"])
-        status_cols[2].metric("工具步骤", len(result["tool_results"]))
-        status_cols[3].metric(
-            "结论核验",
-            f"{verified_claims}/{len(result['claims'])}",
-        )
+        if result["verification"]["issues"]:
+            with st.expander(
+                f"待补证问题 · {len(result['verification']['issues'])} 项", expanded=True
+            ):
+                for issue in result["verification"]["issues"]:
+                    st.markdown(f"- `{issue.get('claim_id') or 'run'}` · {issue['message']}")
 
-        st.markdown("#### 工作流回放")
-        replay = AgentRunPresenter()
-        for event_data in result.get("events", []):
-            replay.observe(RunEvent.model_validate(event_data))
-        st.progress(replay.state.percent, text=replay.state.label)
-        if replay.state.tools:
-            st.caption("工具选择与执行结果")
-            st.dataframe(
-                pd.DataFrame(replay.state.tools), width="stretch", hide_index=True
-            )
-        if replay.state.sources:
-            st.caption("本次调用的数据与证据定位")
-            st.dataframe(
-                pd.DataFrame(replay.state.sources), width="stretch", hide_index=True
-            )
+        evidence_index = _agent_evidence_index(result)
+        claims = result.get("publishable_claims", [])
+        decision_claims = [claim for claim in claims if claim["kind"] != "fact"] or claims
+        st.subheader("核心结论")
+        if not decision_claims:
+            st.info("本次运行没有形成可交付结论，请展开运行记录查看缺口。")
+        for index, claim in enumerate(decision_claims[:4]):
+            with st.container(border=True):
+                badge_color = {"fact": "blue", "inference": "orange", "opinion": "violet"}.get(
+                    claim["kind"], "gray"
+                )
+                st.badge(CLAIM_KIND_LABELS.get(claim["kind"], claim["kind"]), color=badge_color)
+                if index == 0:
+                    st.markdown(f"### {claim['text']}")
+                else:
+                    st.markdown(claim["text"])
+                st.caption(f"关联证据 {len(claim.get('evidence_ids', []))} 条")
+                if claim.get("falsifier"):
+                    st.markdown(f"**何时推翻：** {claim['falsifier']}")
 
-        plan_col, tool_col = st.columns([3, 2], gap="large")
-        with plan_col:
-            st.markdown("#### 执行计划")
+        st.subheader("关键证据")
+        evidence_rows = []
+        for claim in claims:
+            for evidence_id in claim.get("evidence_ids", []):
+                evidence = evidence_index.get(evidence_id, {})
+                evidence_rows.append(
+                    {
+                        "支持的结论": claim["text"],
+                        "来源": evidence.get("source", evidence_id),
+                        "定位": evidence.get("locator", "未定位"),
+                        "证据摘录": evidence.get("excerpt") or "—",
+                    }
+                )
+        if evidence_rows:
+            st.dataframe(
+                pd.DataFrame(evidence_rows).drop_duplicates(), width="stretch", hide_index=True
+            )
+        else:
+            st.warning("当前结论尚未绑定可定位证据。")
+
+        render_agent_risks(result)
+
+        st.subheader("数据图")
+        if not render_agent_visualization(result):
+            st.caption("本次工具结果没有适合直接绘图的结构化序列；系统不会为了有图而编造数据。")
+
+        with st.expander("方法、工具与运行记录", icon=":material/receipt_long:"):
+            issue_claim_ids = {
+                issue.get("claim_id")
+                for issue in result["verification"]["issues"]
+                if issue.get("claim_id")
+            }
+            verified_claims = max(0, len(claims) - len(issue_claim_ids))
+            with st.container(horizontal=True):
+                st.metric("运行状态", result["status"], border=True)
+                st.metric("执行模式", result["execution_mode"], border=True)
+                st.metric("工具步骤", len(result["tool_results"]), border=True)
+                st.metric("结论核验", f"{verified_claims}/{len(claims)}", border=True)
+
+            replay = AgentRunPresenter()
+            for event_data in result.get("events", []):
+                replay.observe(RunEvent.model_validate(event_data))
+            st.progress(replay.state.percent, text=replay.state.label)
+
             plan_steps = (result.get("plan") or {}).get("steps", [])
+            st.markdown("**执行计划**")
             st.dataframe(
                 [
                     {
@@ -638,11 +877,9 @@ with tab_agent:
                 hide_index=True,
             )
             if not plan_steps:
-                st.caption(
-                    "本次运行在形成可执行计划前停止；请查看待补证问题和运行事件。"
-                )
-        with tool_col:
-            st.markdown("#### 工具执行")
+                st.caption("本次运行在形成可执行计划前停止。")
+
+            st.markdown("**工具执行**")
             st.dataframe(
                 [
                     {
@@ -656,64 +893,7 @@ with tab_agent:
                 width="stretch",
                 hide_index=True,
             )
-
-        if result["verification"]["issues"]:
-            with st.expander(
-                f"待补证问题 · {len(result['verification']['issues'])} 项", expanded=True
-            ):
-                for issue in result["verification"]["issues"]:
-                    st.markdown(
-                        f"- `{issue.get('claim_id') or 'run'}` · {issue['message']}"
-                    )
-
-        st.markdown("#### 已核验结论")
-        claim_rows = [
-            {
-                "编号": claim["id"],
-                "类型": {"fact": "事实", "inference": "推论", "opinion": "观点"}.get(
-                    claim["kind"], claim["kind"]
-                ),
-                "结论": claim["text"],
-                "证据数": len(claim.get("evidence_ids", [])),
-                "反向验证": claim.get("falsifier") or "—",
-            }
-            for claim in result["claims"]
-        ]
-        st.dataframe(pd.DataFrame(claim_rows), width="stretch", hide_index=True, height=360)
-
-        if result["claims"]:
-            claim_lookup = {claim["id"]: claim for claim in result["claims"]}
-            inspect_claim_id = st.selectbox(
-                "查看单条结论证据",
-                list(claim_lookup),
-                format_func=lambda claim_id: f"{claim_id} · {claim_lookup[claim_id]['text'][:48]}",
-                key="agent_claim_inspector",
-            )
-            inspected = claim_lookup[inspect_claim_id]
-            with st.container(border=True):
-                st.markdown(inspected["text"])
-                st.caption(
-                    "证据："
-                    + (" · ".join(inspected.get("evidence_ids", [])) or "未绑定证据")
-                )
-                if inspected.get("falsifier"):
-                    st.markdown(f"**反向验证条件：** {inspected['falsifier']}")
-
-        with st.expander("工具证据与运行清单"):
-            for tool_result in result["tool_results"]:
-                st.markdown(
-                    f"**{tool_result['tool']}** · {tool_result['status']} · "
-                    f"{tool_result['duration_ms']} ms"
-                )
-                if tool_result.get("error"):
-                    st.error(tool_result["error"])
-                for evidence in tool_result.get("evidence", []):
-                    st.caption(
-                        f"{evidence['id']} · {evidence['source']} · {evidence['locator']}"
-                    )
-            st.code(result["manifest_path"], language=None)
-
-        with st.expander("逐步决策与运行事件"):
+            st.markdown("**逐步事件**")
             st.dataframe(
                 [
                     {
@@ -721,8 +901,7 @@ with tab_agent:
                         "阶段": item["stage"],
                         "状态": item["status"],
                         "说明": item.get("detail", {}).get(
-                            "stop_reason",
-                            item.get("detail", {}).get("message", "—"),
+                            "stop_reason", item.get("detail", {}).get("message", "—")
                         ),
                     }
                     for item in result.get("events", [])
@@ -730,6 +909,8 @@ with tab_agent:
                 width="stretch",
                 hide_index=True,
             )
+            st.caption("运行清单")
+            st.code(result["manifest_path"], language=None)
 
 
 # ---- 📊 概览：关键财务指标 + 营收趋势 ----
@@ -746,7 +927,7 @@ with tab_ov:
         ("扣非净利", hf.get("net_profit_deducted"), _delta("net_profit_deducted")),
         ("经营现金流", hf.get("op_cash_flow"), _delta("op_cash_flow")),
     ]
-    for col, (label, f, d) in zip(cols, metrics):
+    for col, (label, f, d) in zip(cols, metrics, strict=True):
         val = f.get("value") if f else None
         col.metric(
             label,
@@ -772,21 +953,103 @@ with tab_ov:
             "- **事实**：指标来自受控年报语料与确定性规则抽取。\n- **推论**：增长、敏感性与反推结果由纯计算模块生成。\n- **观点**：投资判断必须附带反向验证条件。"
         )
     st.divider()
-    st.markdown("#### 同口径高频报告")
-    st.caption("季度只与上年同季度比较，半年只与上年同期比较；不同累计期间不混比。")
-    interim = load_interim_periods()
-    period_labels = {item["label"]: item for item in interim}
-    selected_period = st.selectbox("报告口径", list(period_labels), index=len(period_labels) - 1, key="interim_period")
-    selected = period_labels[selected_period]
-    metric_labels = {"revenue": "营业收入", "net_profit_attr": "归母净利", "net_profit_deducted": "扣非净利", "op_cash_flow": "经营现金流"}
-    rows = []
-    for key, label in metric_labels.items():
-        item = selected["fields"].get(key, {})
-        rows.append({
-            "指标": label, "本期": fmt_money(item.get("value")), "上年同期": fmt_money(item.get("prev")),
-            "同比": fmt_pct(item.get("yoy")), "来源": f"{Path(selected['source_path']).name} · P{selected['source_page']}",
-        })
-    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+    st.markdown("#### 同口径财务比较")
+    st.caption(
+        "单季度由累计披露机械换算，季度只与上年同季度比较，半年只与上年同期比较；"
+        "时点指标不会参与期间相减。"
+    )
+    interim = load_interim_dataset()
+    basis_label = st.segmented_control(
+        "比较口径",
+        ["单季度", "半年度", "年度"],
+        default="单季度",
+        required=True,
+        key="period_basis",
+    )
+    basis = {"单季度": "quarter", "半年度": "half_year", "年度": "annual"}[basis_label]
+    available_views = select_views(interim, basis)
+    view_by_label = {item["label"]: item for item in available_views}
+    selected_period = st.selectbox(
+        "报告期",
+        list(view_by_label),
+        key="interim_period",
+        help="仅列出已经形成同口径数据的报告期。",
+    )
+    selected = view_by_label[selected_period]
+    rows = metric_rows(selected)
+    rows_by_metric = {item["metric"]: item for item in rows}
+
+    st.markdown("#### 现金流质量")
+    with st.container(horizontal=True):
+        for metric, label in (
+            ("cfo", "经营现金流"),
+            ("free_cash_flow", "自由现金流"),
+            ("cash_change", "现金净增加额"),
+            ("cash_realization_ratio", "现金实现率"),
+        ):
+            item = rows_by_metric.get(metric)
+            if not item:
+                continue
+            value = item["current_100m"]
+            display = f"{value:.2f}x" if item["unit"] == "x" else f"{value:.2f} 亿"
+            delta = item.get("yoy_pct")
+            st.metric(
+                label,
+                display,
+                delta=None if delta is None else f"{delta:+.1f}% 同比",
+                border=True,
+            )
+    net_income = rows_by_metric.get("net_income_parent", {}).get("current_100m")
+    cfo = rows_by_metric.get("cfo", {}).get("current_100m")
+    if net_income is not None and cfo is not None and (net_income < 0 or cfo < 0):
+        st.caption("现金实现率必须结合净利润与 CFO 的正负号阅读；两者同为负值不代表现金质量良好。")
+
+    table = pd.DataFrame(
+        [
+            {
+                "指标": item["label"],
+                "本期": item["current_100m"],
+                "上年同期": item["previous_100m"],
+                "同比（%）": item["yoy_pct"],
+                "单位": item["unit"],
+                "口径": item["formula"],
+            }
+            for item in rows
+        ]
+    )
+    st.dataframe(
+        table,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "本期": st.column_config.NumberColumn(format="%.2f"),
+            "上年同期": st.column_config.NumberColumn(format="%.2f"),
+            "同比（%）": st.column_config.NumberColumn(format="%+.1f%%"),
+        },
+    )
+    with st.expander("计算口径与来源", icon=":material/calculate:"):
+        for item in rows:
+            st.markdown(f"**{item['label']}** · `{item['formula']}`")
+            st.caption(item["sources"] or "当前产物未提供来源定位。")
+    if interim["gaps"]:
+        with st.expander(
+            f"未形成正式比较的数据 · {len(interim['gaps'])} 项",
+            icon=":material/info:",
+        ):
+            for gap in interim["gaps"]:
+                st.caption(f"{Path(gap['source_path']).name}：{gap['reason']}")
+    metric_gaps = interim.get("metric_gaps", [])
+    if metric_gaps:
+        with st.expander(
+            f"历史指标提取缺口 · {len(metric_gaps)} 个报告期",
+            icon=":material/data_alert:",
+        ):
+            st.caption("缺失指标按未知处理，不会以 0 参与比较或衍生计算。")
+            for gap in metric_gaps:
+                labels = "、".join(
+                    METRIC_LABELS.get(metric, metric) for metric in gap["missing_metrics"]
+                )
+                st.caption(f"{gap['period']} · {Path(gap['source_path']).name}：{labels}")
 
 
 # ---- 🥧 业务构成：环形图 + 明细表 ----
@@ -835,8 +1098,8 @@ with tab_seg:
                 st.caption(f"{year} 年该口径毛利率数据缺失")
 
     st.divider()
-    st.subheader("证据驱动的产业链传导")
-    st.caption("每条边都是可证伪的投资推论，并绑定来源与监测指标；颜色同时配有文字方向标签。")
+    st.subheader("证据驱动的关系与风险传导")
+    st.caption("每条边都是可证伪推论，并绑定机制、受影响指标、来源与监测条件。")
     try:
         graph = load_graph()
         node_options = {"全部链路": None, **{node.label: node.id for node in graph.nodes}}
@@ -844,7 +1107,9 @@ with tab_seg:
         default_focus = focus_labels.index("云南锗业") if "云南锗业" in focus_labels else 0
         focus_label = st.selectbox("聚焦节点", focus_labels, index=default_focus, key="graph_focus")
         graph_view = graph.focus(node_options[focus_label])
-        st.plotly_chart(transmission_chart(graph_view, dark, node_options[focus_label]), width="stretch")
+        st.plotly_chart(
+            transmission_chart(graph_view, dark, node_options[focus_label]), width="stretch"
+        )
         node_labels = {node.id: node.label for node in graph.nodes}
         direction_labels = {"positive": "正向", "negative": "负向", "mixed": "双向"}
         st.dataframe(
@@ -853,8 +1118,12 @@ with tab_seg:
                     {
                         "传导": f"{node_labels[edge.source]} → {node_labels[edge.target]}",
                         "方向": direction_labels[edge.direction],
+                        "传导机制": edge.mechanism,
+                        "受影响指标": "、".join(edge.affected_metrics),
                         "投资含义（推论）": edge.thesis,
+                        "置信度": edge.confidence,
                         "监测指标": edge.monitoring,
+                        "反证条件": edge.falsifier,
                         "证据数": len(edge.evidence_ids),
                     }
                     for edge in graph_view.edges
@@ -935,7 +1204,9 @@ with tab_seg:
                     "营收(万)": row.revenue_10000,
                     "净利润(万)": row.net_profit_10000,
                     "性质": row.nature,
-                    "补贴(万)": "未按子公司披露" if row.subsidy_10000 is None else row.subsidy_10000,
+                    "补贴(万)": "未按子公司披露"
+                    if row.subsidy_10000 is None
+                    else row.subsidy_10000,
                 }
                 for row in subsidiary.rows
             ]
@@ -976,23 +1247,79 @@ with tab_model:
         m2.metric("机械校验", f"{manifest['checks_passed']}/{manifest['check_count']}")
         m3.metric("预测区间", "2026E–2028E")
         m4.metric("开放假设", manifest["active_assumption_count"])
-        st.warning("当前为筛选级模型：公式链和三表勾稽已验证，但预测驱动仍是集中假设，不构成公司指引或精确目标价。")
-        scenario_label = st.radio("情景", ["base", "downside", "upside"], horizontal=True, key="model_scenario")
+        st.warning(
+            "当前为筛选级模型：公式链和三表勾稽已验证，但预测驱动仍是集中假设，不构成公司指引或精确目标价。"
+        )
+        scenario_label = st.radio(
+            "情景", ["base", "downside", "upside"], horizontal=True, key="model_scenario"
+        )
         scenario = model["scenarios"][scenario_label]
         rows = []
         for period, values in scenario.items():
-            income, balance, cash_flow = values["income_statement"], values["balance_sheet"], values["cash_flow"]
-            rows.append({
-                "期间": period.replace("FY", "") + "E", "收入(亿元)": round(income["revenue"], 2),
-                "毛利率": f"{income['gross_profit'] / income['revenue']:.1%}",
-                "净利润(亿元)": round(income["net_income"], 2), "EPS": round(income["eps"], 3),
-                "经营现金流(亿元)": round(cash_flow["cfo"], 2), "期末现金(亿元)": round(balance["cash"], 2),
-                "债务(亿元)": round(balance["debt"], 2),
-            })
+            income, balance, cash_flow = (
+                values["income_statement"],
+                values["balance_sheet"],
+                values["cash_flow"],
+            )
+            rows.append(
+                {
+                    "期间": period.replace("FY", "") + "E",
+                    "收入(亿元)": round(income["revenue"], 2),
+                    "毛利率": f"{income['gross_profit'] / income['revenue']:.1%}",
+                    "净利润(亿元)": round(income["net_income"], 2),
+                    "EPS": round(income["eps"], 3),
+                    "经营现金流(亿元)": round(cash_flow["cfo"], 2),
+                    "期末现金(亿元)": round(balance["cash"], 2),
+                    "债务(亿元)": round(balance["debt"], 2),
+                }
+            )
         st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        st.markdown("#### 五期关键财务与盈利质量")
+        st.caption(
+            "对齐投研 profile 的利润表、现金流量表、资产负债表和资本效率指标；"
+            "历史推导项显式标记为推论，不与年报原值混淆。"
+        )
+        profile = build_model_profile(model, scenario_label)
+        classification_labels = {
+            "reported": "披露/模型值",
+            "reported_or_calculated": "披露或计算",
+            "calculated": "确定性计算",
+            "inferred": "筛选级推论",
+            "unavailable": "待补披露",
+        }
+        for section_name, profile_rows in profile["sections"].items():
+            formatted_rows = []
+            for profile_row in profile_rows:
+                label = profile_row["指标"]
+                definition = profile["definitions"].get(
+                    label,
+                    {"unit": "CNY_100m", "classification": "reported"},
+                )
+                display_row = {
+                    "指标": label,
+                    "口径": classification_labels.get(
+                        definition["classification"], definition["classification"]
+                    ),
+                }
+                for period in profile["periods"]:
+                    value = profile_row.get(period)
+                    if value is None:
+                        display_row[period] = "—"
+                    elif definition["unit"] == "percent":
+                        display_row[period] = f"{value:.1%}"
+                    elif definition["unit"] == "x":
+                        display_row[period] = f"{value:.1f}x"
+                    else:
+                        display_row[period] = f"{value:,.2f}"
+                display_row["公式/说明"] = definition.get("formula", "年报事实或模型输出")
+                formatted_rows.append(display_row)
+            with st.expander(section_name, expanded=section_name == "现金流量表"):
+                st.dataframe(pd.DataFrame(formatted_rows), width="stretch", hide_index=True)
         with st.expander("校验与证据边界"):
             st.dataframe(pd.DataFrame(model["checks"]), width="stretch", hide_index=True)
-            st.caption("历史事实由 Source Index 定位到年报页；预测单元格由 model_citations.json 定位到工作簿。")
+            st.caption(
+                "历史事实由 Source Index 定位到年报页；预测单元格由 model_citations.json 定位到工作簿。"
+            )
         if workbook_path.exists():
             st.download_button(
                 "下载可审计公式工作簿",
@@ -1010,7 +1337,9 @@ with tab_val:
     if val is None:
         st.info("估值结果未生成：先在项目根目录运行 `python -m computation.valuation`")
     elif val.get("schema_version") != 2:
-        st.warning("当前估值产物仍是旧契约，请运行 `python -m computation.valuation` 生成自主估值 v2。")
+        st.warning(
+            "当前估值产物仍是旧契约，请运行 `python -m computation.valuation` 生成自主估值 v2。"
+        )
     else:
         mk, implied = val["market"], val["market_implied"]
         c1, c2, c3, c4 = st.columns(4)
@@ -1048,16 +1377,10 @@ with tab_val:
                         "情景": scenario_labels[name],
                         "永续增长": f"{scenario['terminal_growth']:.1%}",
                         "终值方法": scenario["terminal"]["method"],
-                        "企业价值(亿)": round(
-                            scenario["bridge"]["enterprise_value_100m"], 2
-                        ),
-                        "股权价值(亿)": round(
-                            scenario["bridge"]["equity_value_100m"], 2
-                        ),
+                        "企业价值(亿)": round(scenario["bridge"]["enterprise_value_100m"], 2),
+                        "股权价值(亿)": round(scenario["bridge"]["equity_value_100m"], 2),
                         "价值/股": round(scenario["bridge"]["value_per_share"], 2),
-                        "终值占EV": (
-                            "—" if terminal_share is None else f"{terminal_share:.1%}"
-                        ),
+                        "终值占EV": ("—" if terminal_share is None else f"{terminal_share:.1%}"),
                     }
                 )
             st.dataframe(pd.DataFrame(scenario_rows), width="stretch", hide_index=True)
@@ -1093,9 +1416,7 @@ with tab_val:
                                 "情景": scenario_labels[item["scenario"]],
                                 "假设项": item["assumption"],
                                 "是否一致": "是" if item["consistent"] else "需解释",
-                                "不确定性": (
-                                    "高" if item["high_uncertainty"] else "一般"
-                                ),
+                                "不确定性": ("高" if item["high_uncertainty"] else "一般"),
                                 "说明": item["explanation"],
                             }
                             for item in dcf["assumption_checks"]
@@ -1118,7 +1439,9 @@ with tab_val:
                         [
                             {
                                 "输入": wacc_names[name],
-                                "取值": f"{item['value']:.2%}" if name != "beta" else f"{item['value']:.3f}",
+                                "取值": f"{item['value']:.2%}"
+                                if name != "beta"
+                                else f"{item['value']:.3f}",
                                 "分类": item["classification"],
                                 "置信度": item["confidence"],
                                 "截至": item["as_of"],
@@ -1176,9 +1499,7 @@ with tab_val:
             sensitivity = dcf["sensitivity"]
             matrix = sensitivity["value_per_share_matrix"]
             wacc_labels = [f"{value:.2%}" for value in sensitivity["wacc_values"]]
-            growth_labels = [
-                f"{value:.2%}" for value in sensitivity["terminal_growth_values"]
-            ]
+            growth_labels = [f"{value:.2%}" for value in sensitivity["terminal_growth_values"]]
             sensitivity_chart = go.Figure(
                 go.Heatmap(
                     z=matrix,
@@ -1228,7 +1549,7 @@ with tab_val:
             p1, p2, p3, p4 = st.columns(4)
             p1.metric("当前 PE(TTM)", f"{pe_view['current_pe_ttm']:.2f}x")
             p2.metric("现有样本分位", f"{pe_view['available_period']['percentile']:.1f}%")
-            p3.metric("样本中位数", f"{pe_view['available_period']['median']:.2f}x")
+            p3.metric("核心均值基准", f"{pe_view['reference_pe_mean']:.2f}x")
             p4.metric("有效样本", f"{pe_view['valid_sample_count']} 日")
             pe_frame = pd.DataFrame(pe_view["series"])
             st.line_chart(pe_frame.set_index("date")["pe_ttm"], height=240)
@@ -1239,33 +1560,66 @@ with tab_val:
             st.caption(
                 f"覆盖 {pe_view['coverage_start']} 至 {pe_view['as_of']} · "
                 + " · ".join(window_text)
+                + f" · 未缩尾算术均值 {pe_view['available_period']['arithmetic_mean']:.2f}x"
                 + f" · 排除非正/无效样本 {pe_view['excluded_sample_count']} 个"
             )
             if not all(window["available"] for window in pe_view["windows"].values()):
-                st.warning("目前真实行情覆盖不足 3 年；短样本分位已展示，3年/5年分位保持禁用，后续扩充历史数据后自动开放。")
+                st.warning(
+                    "目前真实行情覆盖不足 3 年；短样本分位已展示，3年/5年分位保持禁用，后续扩充历史数据后自动开放。"
+                )
             with st.expander("PE 口径与限制"):
                 for limitation in pe_view["limitations"]:
                     st.markdown(f"- {limitation}")
         except (OSError, ValueError) as exc:
             st.warning(f"PE 历史视图暂不可用：{exc}")
         st.markdown("#### 五年财报事实与派生指标")
-        st.dataframe(pd.DataFrame([{
-            "期间": item["year"], "收入(亿)": item["revenue_100m"],
-            "毛利率": f"{item['gross_margin_pct']:.2f}%", "归母净利(亿)": item["net_profit_100m"],
-            "计算EPS": item["calculated_eps"], "披露EPS": item["reported_eps"],
-            "每股净资产": item["book_value_per_share"], "净利率": f"{item['net_margin_pct']:.2f}%",
-            "ROE": f"{item['roe_pct_calculated']:.2f}%", "财务来源": "年报P7",
-        } for item in val["history"]]), width="stretch", hide_index=True)
-        st.caption("历史每股指标暂以当前总股本复算，并与年报披露 EPS 对照；该口径不会隐藏股本近似。")
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "期间": item["year"],
+                        "收入(亿)": item["revenue_100m"],
+                        "毛利率": f"{item['gross_margin_pct']:.2f}%",
+                        "归母净利(亿)": item["net_profit_100m"],
+                        "计算EPS": item["calculated_eps"],
+                        "披露EPS": item["reported_eps"],
+                        "每股净资产": item["book_value_per_share"],
+                        "净利率": f"{item['net_margin_pct']:.2f}%",
+                        "ROE": f"{item['roe_pct_calculated']:.2f}%",
+                        "财务来源": "年报P7",
+                    }
+                    for item in val["history"]
+                ]
+            ),
+            width="stretch",
+            hide_index=True,
+        )
+        st.caption(
+            "历史每股指标暂以当前总股本复算，并与年报披露 EPS 对照；该口径不会隐藏股本近似。"
+        )
         st.markdown("#### 独立三情景")
         scenario_names = {"conservative": "保守", "base": "基准", "optimistic": "乐观"}
-        st.dataframe(pd.DataFrame([{
-            "情景": scenario_names[name], "自主收入(亿)": row["revenue_100m"],
-            "净利率": f"{row['net_margin_pct']:.2f}%", "自主净利(亿)": row["net_profit_100m"],
-            "EPS": row["eps"], "PE": row["pe_multiple"], "PB": row["pb_multiple"],
-            "PE价值/股": row["pe_value_per_share"], "PB价值/股": row["pb_value_per_share"],
-            "质量加权价值/股": row["blended_value_per_share"],
-        } for name, row in val["scenarios"].items()]), width="stretch", hide_index=True)
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "情景": scenario_names[name],
+                        "自主收入(亿)": row["revenue_100m"],
+                        "净利率": f"{row['net_margin_pct']:.2f}%",
+                        "自主净利(亿)": row["net_profit_100m"],
+                        "EPS": row["eps"],
+                        "PE": row["pe_multiple"],
+                        "PB": row["pb_multiple"],
+                        "PE价值/股": row["pe_value_per_share"],
+                        "PB价值/股": row["pb_value_per_share"],
+                        "质量加权价值/股": row["blended_value_per_share"],
+                    }
+                    for name, row in val["scenarios"].items()
+                ]
+            ),
+            width="stretch",
+            hide_index=True,
+        )
         st.warning(val["independent_assumptions"]["evidence_limit"])
         with st.expander("假设表（事实 / 假设 + 来源）"):
             for a in val["assumptions"]:
@@ -1276,7 +1630,12 @@ with tab_val:
                 st.dataframe(pd.DataFrame(broker["rows"]), width="stretch", hide_index=True)
             else:
                 st.caption("未提供券商数据；自主估值不受影响。")
-        latest_ref = EvidenceRef("valuation_latest", val["history"][-1]["report_path"], page=7, title="2025 年报主要财务数据")
+        latest_ref = EvidenceRef(
+            "valuation_latest",
+            val["history"][-1]["report_path"],
+            page=7,
+            title="2025 年报主要财务数据",
+        )
         if st.button("核对 2025 年报财务原页", key="valuation_source_page"):
             st.image(render_evidence_page(latest_ref), caption="2025 年报第 7 页", width="stretch")
         with st.expander("风险提示"):
@@ -1287,35 +1646,88 @@ with tab_val:
 # ---- 👥 股东与质押风险 ----
 with tab_holders:
     st.subheader("股东结构与质押压力")
-    st.caption("区分自然人控制、可验证国有持股下限、北向名义持有人、机构退出未知语义和质押压力暴露。")
+    st.caption(
+        "区分自然人控制、可验证国有持股下限、北向名义持有人、机构退出未知语义和质押压力暴露。"
+    )
     series = load_shareholders()
     options = {item.period: item for item in series}
-    selected_period = st.selectbox("报告期", list(options), index=len(options) - 1, key="holder_period")
+    selected_period = st.selectbox(
+        "报告期", list(options), index=len(options) - 1, key="holder_period"
+    )
     current = options[selected_period]
     metrics = snapshot_metrics(current)
     pledge = pledge_exposure(current)
     h1, h2, h3, h4 = st.columns(4)
     h1.metric("自然人控制链", "20.01%", "非国资控制")
     h2.metric("可验证国有持股下限", f"{metrics['state_owned_verified_lower_bound_pct']:.2f}%")
-    h3.metric("北向代理持股", f"{metrics['northbound_proxy_pct']:.2f}%", f"{metrics['northbound_proxy_shares']:,} 股")
-    h4.metric("控股股东质押率", f"{pledge['controlling_holder_pledged_pct']:.1f}%", f"压力：{pledge['risk_level']}")
+    h3.metric(
+        "北向代理持股",
+        f"{metrics['northbound_proxy_pct']:.2f}%",
+        f"{metrics['northbound_proxy_shares']:,} 股",
+    )
+    h4.metric(
+        "控股股东质押率",
+        f"{pledge['controlling_holder_pledged_pct']:.1f}%",
+        f"压力：{pledge['risk_level']}",
+    )
     st.info(metrics["northbound_note"])
     st.warning(pledge["explanation"])
-    st.dataframe(pd.DataFrame([{
-        "股东": item.name, "持股": item.shares, "比例": f"{item.pct:.2f}%",
-        "分类": item.category, "分类依据": item.basis, "质押股数": item.pledged_shares,
-    } for item in current.holders]), width="stretch", hide_index=True)
+    st.dataframe(
+        pd.DataFrame(
+            [
+                {
+                    "股东": item.name,
+                    "持股": item.shares,
+                    "比例": f"{item.pct:.2f}%",
+                    "分类": item.category,
+                    "分类依据": item.basis,
+                    "质押股数": item.pledged_shares,
+                }
+                for item in current.holders
+            ]
+        ),
+        width="stretch",
+        hide_index=True,
+    )
     current_index = series.index(current)
     if current_index:
         st.markdown(f"#### 较 {series[current_index - 1].period} 的前十大变化")
-        status_labels = {"new_to_top_ten": "新进入前十", "out_of_top_ten_unknown": "跌出前十（后续持仓未知）", "increased": "增持", "decreased": "减持", "unchanged": "不变"}
-        st.dataframe(pd.DataFrame([{
-            "股东": item.name, "状态": status_labels[item.status], "期初股数": item.starting_shares,
-            "期末股数": item.ending_shares, "变动股数": item.share_change, "比例变化(百分点)": item.pct_point_change,
-        } for item in diff_snapshots(series[current_index - 1], current)]), width="stretch", hide_index=True)
-    source_ref = EvidenceRef(f"holders_{current.period}", current.source_path, page=current.source_pages[0], title=f"{current.period} 股东披露")
+        status_labels = {
+            "new_to_top_ten": "新进入前十",
+            "out_of_top_ten_unknown": "跌出前十（后续持仓未知）",
+            "increased": "增持",
+            "decreased": "减持",
+            "unchanged": "不变",
+        }
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "股东": item.name,
+                        "状态": status_labels[item.status],
+                        "期初股数": item.starting_shares,
+                        "期末股数": item.ending_shares,
+                        "变动股数": item.share_change,
+                        "比例变化(百分点)": item.pct_point_change,
+                    }
+                    for item in diff_snapshots(series[current_index - 1], current)
+                ]
+            ),
+            width="stretch",
+            hide_index=True,
+        )
+    source_ref = EvidenceRef(
+        f"holders_{current.period}",
+        current.source_path,
+        page=current.source_pages[0],
+        title=f"{current.period} 股东披露",
+    )
     if st.button("查看股东披露原页", key=f"holder_source_{current.period}"):
-        st.image(render_evidence_page(source_ref), caption=f"{current.period} · 原始第 {current.source_pages[0]} 页", width="stretch")
+        st.image(
+            render_evidence_page(source_ref),
+            caption=f"{current.period} · 原始第 {current.source_pages[0]} 页",
+            width="stretch",
+        )
 
 
 # ---- 权威媒体：白名单、短摘要、原文链接 ----
@@ -1334,7 +1746,9 @@ with tab_news:
         for item in visible:
             date_text = item.published_at[:10]
             st.markdown(f"#### [{item.title}]({item.url})")
-            st.caption(f"{item.source} · {date_text} · {item.classification} · {' / '.join(item.topics)}")
+            st.caption(
+                f"{item.source} · {date_text} · {item.classification} · {' / '.join(item.topics)}"
+            )
             st.write(item.summary)
             st.divider()
         if not visible:
@@ -1356,6 +1770,7 @@ with tab_memo:
 
 # ---- 🔗 结论到原始证据 ----
 with tab_evidence:
+    render_trusted_evidence_workspace(settings.DATA_DIR)
     st.subheader("结论证据工作区")
     st.caption("选择一条投资推论，逐项核对原始 PDF 页或 Markdown 章节；无法精确定位时明确降级。")
     try:
@@ -1380,9 +1795,20 @@ with tab_evidence:
                 continue
             with st.container(border=True):
                 st.markdown(f"**{ref.title or ref.path}**")
-                st.caption(
-                    f"{resolved.location_label} · {ref.reliability} · 受控语料 `{ref.path}`"
-                )
+                metadata = [
+                    resolved.location_label,
+                    ref.publisher or "发布方未标注",
+                    ref.published_at or "日期未标注",
+                    f"证据类型 {ref.evidence_label}",
+                    f"置信度 {ref.confidence}",
+                    f"可靠性 {ref.reliability}",
+                ]
+                st.caption(" · ".join(metadata) + f" · 受控语料 `{ref.path}`")
+                if ref.interest_status != "not_applicable":
+                    st.warning(
+                        f"来源风险披露：{ref.interest_disclosure or '存在一般性利益披露。'}"
+                        "此项不等于已证实的标的利益冲突。"
+                    )
                 if resolved.precision == "page":
                     if st.button(
                         f"查看原始第 {ref.page} 页",

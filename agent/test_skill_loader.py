@@ -29,9 +29,7 @@ class SkillLoaderTests(unittest.TestCase):
             root = Path(temporary_directory)
             skill_directory = root / "research-planner"
             skill_directory.mkdir()
-            raw = (
-                b"\xef\xbb\xbf---\nname: research-planner\ndescription: test\n---\n\nDo work.\n"
-            )
+            raw = b"\xef\xbb\xbf---\nname: research-planner\ndescription: test\n---\n\nDo work.\n"
             (skill_directory / "SKILL.md").write_bytes(raw)
 
             loaded = load_skills(root, ["research-planner"])
