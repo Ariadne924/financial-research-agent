@@ -388,15 +388,17 @@ def _validate_index_content(
     documents: list[SourceDocument],
     elements: list[DocumentElement],
     chunks: list[CorpusChunk],
+    registry_sha256: str | None = None,
 ) -> None:
     """Reject corrupted derived content before it can masquerade as source evidence."""
 
-    expected_fingerprint = _sha256_bytes(
-        "\n".join(
-            f"{item.source_path}:{item.document_sha256}:{item.auxiliary_sha256 or ''}"
-            for item in documents
-        ).encode("utf-8")
-    )
+    fingerprint_rows = [
+        f"{item.source_path}:{item.document_sha256}:{item.auxiliary_sha256 or ''}"
+        for item in documents
+    ]
+    if registry_sha256:
+        fingerprint_rows.insert(0, f"corpus_registry.v1.json:{registry_sha256}")
+    expected_fingerprint = _sha256_bytes("\n".join(fingerprint_rows).encode("utf-8"))
     if documents and expected_fingerprint != payload_fingerprint:
         raise ValueError("索引内容完整性校验失败：语料清单指纹不一致，请重建索引。")
     documents_by_id = {item.document_id: item for item in documents}
@@ -533,6 +535,7 @@ class CorpusIndex:
         payload = {
             "schema_version": INDEX_SCHEMA_VERSION,
             "corpus_fingerprint": fingerprint,
+            "registry_sha256": package.registry_sha256,
             "documents": [item.model_dump(mode="json") for item in package.documents],
             "elements": [item.model_dump(mode="json") for item in package.elements],
             "skipped_documents": [item.model_dump(mode="json") for item in skipped],
@@ -579,6 +582,7 @@ class CorpusIndex:
             package = DocumentPackage(
                 corpus_fingerprint=payload["corpus_fingerprint"],
                 corpus_root=str(resolved_root),
+                registry_sha256=payload.get("registry_sha256"),
                 documents=documents,
                 elements=elements,
             )
@@ -605,6 +609,7 @@ class CorpusIndex:
                 documents,
                 elements,
                 chunks,
+                payload.get("registry_sha256"),
             )
         return cls(resolved_root, payload["corpus_fingerprint"], chunks, documents, elements)
 

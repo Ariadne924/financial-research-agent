@@ -9,7 +9,95 @@ from tools.corpus_retrieval import CorpusIndex
 from tools.evidence_compiler import EvidenceCompiler, EvidenceRequest
 
 
+def _write_sample_registry(root: Path) -> None:
+    (root / "corpus_registry.v1.json").write_text(
+        '{"schema_version":1,"issuers":['
+        '{"entity_id":"SZSE-002428","name":"云南锗业",'
+        '"ticker":"002428.SZ","aliases":[],"role":"research_target"},'
+        '{"entity_id":"SSE-600497","name":"驰宏锌锗",'
+        '"ticker":"600497.SH","aliases":[],"role":"comparable"}'
+        "]}",
+        encoding="utf-8",
+    )
+
+
 class EvidenceCompilerTests(unittest.TestCase):
+    def test_new_registered_company_needs_no_retrieval_code_change(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "data"
+            reports = root / "01_annual_reports"
+            reports.mkdir(parents=True)
+            (root / "corpus_registry.v1.json").write_text(
+                '{"schema_version":1,"issuers":['
+                '{"entity_id":"SZSE-000001","name":"平安银行",'
+                '"ticker":"000001.SZ","aliases":["平银"],"role":"research_target"},'
+                '{"entity_id":"SSE-600000","name":"浦发银行",'
+                '"ticker":"600000.SH","aliases":[],"role":"comparable"}'
+                "]}",
+                encoding="utf-8",
+            )
+            (reports / "平安银行_2025年年度报告.md").write_text(
+                "# 合并现金流量表\n\n平安银行2025年经营活动现金流为100亿元。\n",
+                encoding="utf-8",
+            )
+            (reports / "浦发银行_2025年年度报告.md").write_text(
+                "# 合并现金流量表\n\n浦发银行2025年经营活动现金流为900亿元。\n",
+                encoding="utf-8",
+            )
+            index_path = Path(tmp) / "index.json"
+            CorpusIndex.build(root, index_path, include_directories=("01_annual_reports",))
+            index = CorpusIndex.load(index_path, root)
+
+            bundle = EvidenceCompiler(index).compile(
+                EvidenceRequest(question="000001在2025年的经营现金流是多少？")
+            )
+
+        self.assertEqual(bundle.query_plan.entity_id, "SZSE-000001")
+        self.assertEqual(bundle.query_plan.issuer_name, "平安银行")
+        self.assertTrue(bundle.items)
+        self.assertTrue(all("平安银行" in item.evidence.source for item in bundle.items))
+        self.assertTrue(all(item.evidence.entity_id == "SZSE-000001" for item in bundle.items))
+
+    def test_cross_company_question_keeps_evidence_from_both_registered_issuers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "data"
+            reports = root / "01_annual_reports"
+            reports.mkdir(parents=True)
+            (root / "corpus_registry.v1.json").write_text(
+                '{"schema_version":1,"issuers":['
+                '{"entity_id":"SZSE-000001","name":"平安银行",'
+                '"ticker":"000001.SZ","aliases":[],"role":"research_target"},'
+                '{"entity_id":"SSE-600000","name":"浦发银行",'
+                '"ticker":"600000.SH","aliases":[],"role":"comparable"}'
+                "]}",
+                encoding="utf-8",
+            )
+            (reports / "平安银行_2025年年度报告.md").write_text(
+                "# 现金流量表\n\n平安银行2025年经营现金流为100亿元。\n",
+                encoding="utf-8",
+            )
+            (reports / "浦发银行_2025年年度报告.md").write_text(
+                "# 现金流量表\n\n浦发银行2025年经营现金流为900亿元。\n",
+                encoding="utf-8",
+            )
+            index_path = Path(tmp) / "index.json"
+            CorpusIndex.build(root, index_path, include_directories=("01_annual_reports",))
+            index = CorpusIndex.load(index_path, root)
+
+            bundle = EvidenceCompiler(index).compile(
+                EvidenceRequest(
+                    question="比较平安银行与浦发银行2025年的经营现金流",
+                    max_evidence=6,
+                )
+            )
+
+        self.assertIsNone(bundle.query_plan.entity_id)
+        self.assertIsNone(bundle.query_plan.issuer_name)
+        self.assertEqual(
+            {item.evidence.entity_id for item in bundle.items},
+            {"SZSE-000001", "SSE-600000"},
+        )
+
     def test_compiles_multi_route_hits_into_an_extractive_evidence_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "data"
@@ -132,6 +220,7 @@ class EvidenceCompilerTests(unittest.TestCase):
             comparable = root / "05_comparable"
             annual.mkdir(parents=True)
             comparable.mkdir(parents=True)
+            _write_sample_registry(root)
             (annual / "云南锗业_2025年年度报告.md").write_text(
                 "# 现金流量表\n\n云南锗业2025年经营现金流为100万元。\n",
                 encoding="utf-8",
@@ -162,6 +251,7 @@ class EvidenceCompilerTests(unittest.TestCase):
             root = Path(tmp) / "data"
             reports = root / "01_annual_reports"
             reports.mkdir(parents=True)
+            _write_sample_registry(root)
             (reports / "云南锗业_2025年年度报告.md").write_text(
                 "# 合并现金流量表\n\n经营活动产生的现金流量净额为100万元。\n",
                 encoding="utf-8",

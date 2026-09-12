@@ -15,6 +15,7 @@ from agent.orchestrator.planner import (
 from agent.schemas import ResearchTask
 from agent.task_router import route_research_task
 from tests.golden_set.schema import GoldenSet
+from tools.corpus_registry import CorpusRegistry
 
 GOLDEN_PATH = Path(__file__).parents[1] / "golden_set" / "yunnan_germanium.v1.json"
 AVAILABLE_TOOLS = [
@@ -55,6 +56,74 @@ class OrchestratorPlannerTests(unittest.TestCase):
             planned = self.planner.plan_question(question)
             self.assertIsInstance(planned.task, AgentTask)
             self.assertEqual(planned.domain, expected)
+
+    def test_registered_company_identity_is_added_without_planner_code_changes(self) -> None:
+        registry = CorpusRegistry.model_validate(
+            {
+                "schema_version": 1,
+                "issuers": [
+                    {
+                        "entity_id": "SSE-600000",
+                        "name": "浦发银行",
+                        "ticker": "600000.SH",
+                        "aliases": ["浦发"],
+                        "role": "research_target",
+                    }
+                ],
+            }
+        )
+        planner = OrchestratorPlanner(
+            available_tools=AVAILABLE_TOOLS,
+            issuer_registry=registry,
+        )
+
+        planned = planner.plan_question("分析600000最新财报的经营现金流")
+
+        self.assertEqual(planned.task.constraints["issuer"], "浦发银行")
+        self.assertEqual(planned.task.constraints["ticker"], "600000.SH")
+
+    def test_comparison_question_keeps_all_registered_issuer_identities(self) -> None:
+        registry = CorpusRegistry.model_validate(
+            {
+                "schema_version": 1,
+                "issuers": [
+                    {
+                        "entity_id": "SZSE-000001",
+                        "name": "平安银行",
+                        "ticker": "000001.SZ",
+                        "aliases": [],
+                        "role": "research_target",
+                    },
+                    {
+                        "entity_id": "SSE-600000",
+                        "name": "浦发银行",
+                        "ticker": "600000.SH",
+                        "aliases": [],
+                        "role": "comparable",
+                    },
+                ],
+            }
+        )
+        planner = OrchestratorPlanner(AVAILABLE_TOOLS, issuer_registry=registry)
+
+        planned = planner.plan_question("比较平安银行与浦发银行的现金流")
+
+        self.assertIsNone(planned.task.constraints["issuer"])
+        self.assertEqual(
+            planned.task.constraints["issuers"],
+            [
+                {
+                    "entity_id": "SZSE-000001",
+                    "name": "平安银行",
+                    "ticker": "000001.SZ",
+                },
+                {
+                    "entity_id": "SSE-600000",
+                    "name": "浦发银行",
+                    "ticker": "600000.SH",
+                },
+            ],
+        )
 
     def test_next_tool_is_selected_from_required_minus_collected_evidence(self) -> None:
         planned = self.planner.plan_question("给云南锗业做DCF估值和5乘5敏感性分析")

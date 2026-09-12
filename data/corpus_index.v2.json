@@ -245225,7 +245225,7 @@
       "document_sha256": "268bd9c926a827bcac7418753693e1c75323f107034a15256d0365f9165329d2",
       "element_id": "element-a792a9a82da78b204305",
       "heading": null,
-      "issuer": null,
+      "issuer": "云南锗业",
       "locator": "第 1 页",
       "modality": "text",
       "page": 1,
@@ -245246,7 +245246,7 @@
       "document_sha256": "268bd9c926a827bcac7418753693e1c75323f107034a15256d0365f9165329d2",
       "element_id": "element-9cedc9397556a5434467",
       "heading": null,
-      "issuer": null,
+      "issuer": "云南锗业",
       "locator": "第 2 页",
       "modality": "text",
       "page": 2,
@@ -245267,7 +245267,7 @@
       "document_sha256": "268bd9c926a827bcac7418753693e1c75323f107034a15256d0365f9165329d2",
       "element_id": "element-88eac0ea278b91539d9b",
       "heading": null,
-      "issuer": null,
+      "issuer": "云南锗业",
       "locator": "第 3 页",
       "modality": "text",
       "page": 3,
@@ -273400,7 +273400,7 @@
       "text": "Shanks and others—Critical Mineral Resources of the United States—Germanium and Indium—Professional Paper 1802–I ISSN 2330-7102 (online) https://doi.org/10.3133/pp1802I"
     }
   ],
-  "corpus_fingerprint": "6322ac76d061a36c169b132642bdc992fd6bdb7c0522bb4d8bf7639e6e2bc4ae",
+  "corpus_fingerprint": "1880a0e4f0c8122c0fd878f9a85e86eeb6ae91cf5236e9664bc5cf580879140c",
   "documents": [
     {
       "auxiliary_path": null,
@@ -274123,7 +274123,7 @@
       "document_sha256": "268bd9c926a827bcac7418753693e1c75323f107034a15256d0365f9165329d2",
       "element_count": 3,
       "gap_reason": null,
-      "issuer": null,
+      "issuer": "云南锗业",
       "media_type": "application/pdf",
       "page_count": 3,
       "parser": "pdfplumber",
@@ -473739,7 +473739,7 @@
       "document_sha256": "268bd9c926a827bcac7418753693e1c75323f107034a15256d0365f9165329d2",
       "element_id": "element-a792a9a82da78b204305",
       "heading": null,
-      "issuer": null,
+      "issuer": "云南锗业",
       "kind": "text",
       "locator": "第 1 页",
       "page": 1,
@@ -473759,7 +473759,7 @@
       "document_sha256": "268bd9c926a827bcac7418753693e1c75323f107034a15256d0365f9165329d2",
       "element_id": "element-9cedc9397556a5434467",
       "heading": null,
-      "issuer": null,
+      "issuer": "云南锗业",
       "kind": "text",
       "locator": "第 2 页",
       "page": 2,
@@ -473779,7 +473779,7 @@
       "document_sha256": "268bd9c926a827bcac7418753693e1c75323f107034a15256d0365f9165329d2",
       "element_id": "element-88eac0ea278b91539d9b",
       "heading": null,
-      "issuer": null,
+      "issuer": "云南锗业",
       "kind": "text",
       "locator": "第 3 页",
       "page": 3,
@@ -493113,6 +493113,7 @@
       "text": "Shanks and others—Critical Mineral Resources of the United States—Germanium and Indium—Professional Paper 1802–I ISSN 2330-7102 (online) https://doi.org/10.3133/pp1802I"
     }
   ],
+  "registry_sha256": "1ed7b6446a3d1fa4a2f9f1d0e4bd2efcb3f25ab5abbcc867f0f31ec20cb61349",
   "schema_version": 2,
   "skipped_documents": []
 }

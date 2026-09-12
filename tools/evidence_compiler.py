@@ -23,6 +23,7 @@ from agent.schemas import (
     RetrievalRoute,
 )
 from financial_core.metric_ontology import MetricOntology, default_metric_ontology
+from tools.corpus_registry import CorpusRegistry
 from tools.corpus_retrieval import CorpusIndex, CorpusQuery, SearchHit
 
 
@@ -55,18 +56,6 @@ _STRUCTURE_TERMS = {
     "derived": "财务指标 计算口径",
 }
 
-_KNOWN_ENTITIES = {
-    "云南锗业": "SZSE-002428",
-    "002428": "SZSE-002428",
-    "驰宏锌锗": "SSE-600497",
-    "600497": "SSE-600497",
-}
-
-_CANONICAL_ISSUER_NAMES = {
-    "SZSE-002428": "云南锗业",
-    "SSE-600497": "驰宏锌锗",
-}
-
 
 class EvidenceCompiler:
     """Compile a small faithful evidence set from a versioned corpus index."""
@@ -76,9 +65,11 @@ class EvidenceCompiler:
         index: CorpusIndex,
         *,
         metric_ontology: MetricOntology | None = None,
+        issuer_registry: CorpusRegistry | None = None,
     ) -> None:
         self._index = index
         self._ontology = metric_ontology or default_metric_ontology()
+        self._issuer_registry = issuer_registry or CorpusRegistry.load_optional(index.corpus_root)
 
     def compile(self, request: EvidenceRequest | str) -> EvidenceBundle:
         request = EvidenceRequest(question=request) if isinstance(request, str) else request
@@ -184,6 +175,14 @@ class EvidenceCompiler:
         consolidation_scope = self._consolidation_scope(question)
         issuer_name, entity_id = self._issuer(question, explicit_issuer)
         routes = [RetrievalRoute(name="original", query=question, retrieval_profile="baseline")]
+        if issuer_name and issuer_name not in question:
+            routes.append(
+                RetrievalRoute(
+                    name="issuer_identity",
+                    query=f"{question} {issuer_name}",
+                    retrieval_profile="baseline",
+                )
+            )
         if resolution.status == "resolved" and resolution.metric_id:
             definition = self._ontology.definition(resolution.metric_id)
             if definition is not None:
@@ -235,8 +234,10 @@ class EvidenceCompiler:
         explicit_issuer: str | None,
     ) -> tuple[str | None, str | None]:
         if explicit_issuer:
-            entity_id = _KNOWN_ENTITIES.get(explicit_issuer)
-            return _CANONICAL_ISSUER_NAMES.get(entity_id, explicit_issuer), entity_id
+            issuer = self._issuer_registry.resolve(explicit_issuer)
+            if issuer is not None:
+                return issuer.name, issuer.entity_id
+            return explicit_issuer, None
         named_issuers = sorted(
             {
                 document.issuer
@@ -246,13 +247,15 @@ class EvidenceCompiler:
             key=len,
             reverse=True,
         )
-        if named_issuers:
+        if len(named_issuers) == 1:
             issuer = named_issuers[0]
-            return issuer, _KNOWN_ENTITIES.get(issuer)
-        for alias, identifier in _KNOWN_ENTITIES.items():
-            if alias in question:
-                issuer = "云南锗业" if identifier == "SZSE-002428" else "驰宏锌锗"
-                return issuer, identifier
+            profile = self._issuer_registry.resolve(issuer)
+            return issuer, profile.entity_id if profile is not None else None
+        if len(named_issuers) > 1:
+            return None, None
+        issuers = self._issuer_registry.match_all(question)
+        if len(issuers) == 1:
+            return issuers[0].name, issuers[0].entity_id
         return None, None
 
     @staticmethod
@@ -341,7 +344,14 @@ class EvidenceCompiler:
             element_id=hit.element_id,
             source_type=hit.source_type,
             document_period=(str(hit.period_year) if hit.period_year else None),
-            entity_id=hit.issuer,
+            entity_id=(
+                plan.entity_id
+                or (
+                    profile.entity_id
+                    if (profile := self._issuer_registry.resolve(hit.issuer)) is not None
+                    else hit.issuer
+                )
+            ),
             metric_id=plan.metric_id,
             consolidation_scope=(
                 plan.consolidation_scope if plan.consolidation_scope != "unknown" else "unknown"

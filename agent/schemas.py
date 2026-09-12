@@ -147,7 +147,13 @@ class RetrievalRoute(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    name: Literal["original", "metric_ontology", "document_structure", "semantic_candidate"]
+    name: Literal[
+        "original",
+        "issuer_identity",
+        "metric_ontology",
+        "document_structure",
+        "semantic_candidate",
+    ]
     query: str = Field(min_length=2)
     retrieval_profile: str
 

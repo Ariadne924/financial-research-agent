@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "issuers": [
+    {
+      "entity_id": "SZSE-002428",
+      "name": "云南锗业",
+      "ticker": "002428.SZ",
+      "aliases": [
+        "云锗",
+        "YG"
+      ],
+      "role": "research_target"
+    },
+    {
+      "entity_id": "SSE-600497",
+      "name": "驰宏锌锗",
+      "ticker": "600497.SH",
+      "aliases": [],
+      "role": "comparable"
+    }
+  ]
+}

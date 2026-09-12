@@ -8,6 +8,41 @@ from tools.document_package import DocumentPackage
 
 
 class DocumentPackageTests(unittest.TestCase):
+    def test_registered_issuer_metadata_applies_to_every_document_modality(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "data"
+            registry_path = root / "corpus_registry.v1.json"
+            root.mkdir(parents=True)
+            registry_path.write_text(
+                '{"schema_version":1,"issuers":[{"entity_id":"SZSE-000001",'
+                '"name":"平安银行","ticker":"000001.SZ","aliases":[],'
+                '"role":"research_target"}]}',
+                encoding="utf-8",
+            )
+            workbook_path = root / "06_price_data" / "平安银行_估值数据.xlsx"
+            workbook_path.parent.mkdir(parents=True)
+            workbook = Workbook()
+            workbook.active.append(["期间", "PE"])
+            workbook.active.append([2025, 6.5])
+            workbook.save(workbook_path)
+            package_path = Path(tmp) / "document-package.json"
+
+            package = DocumentPackage.from_directory(
+                root,
+                include_directories=("06_price_data",),
+            )
+            package.save(package_path)
+
+            self.assertEqual(package.documents[0].issuer, "平安银行")
+            self.assertEqual(package.elements[0].issuer, "平安银行")
+
+            registry_path.write_text(
+                registry_path.read_text(encoding="utf-8").replace("平安银行", "平安银行股份"),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "公司注册表已变化"):
+                DocumentPackage.load(package_path, root)
+
     def test_directory_becomes_a_source_located_multimodal_package(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "data"

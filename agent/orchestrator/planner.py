@@ -11,6 +11,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from agent.agent_protocol import AgentTask, EvidenceRef
+from tools.corpus_registry import CorpusRegistry
 
 
 class ResearchDomain(StrEnum):
@@ -261,14 +262,24 @@ class OrchestratorPlanner:
         self,
         available_tools: list[str],
         structured_parser: StrictQuestionParser | None = None,
+        issuer_registry: CorpusRegistry | None = None,
     ) -> None:
         self.available_tools = list(dict.fromkeys(available_tools))
         self.structured_parser = structured_parser
+        self.issuer_registry = issuer_registry or CorpusRegistry()
 
     @classmethod
-    def with_deepseek(cls, available_tools: list[str]) -> OrchestratorPlanner:
+    def with_deepseek(
+        cls,
+        available_tools: list[str],
+        issuer_registry: CorpusRegistry | None = None,
+    ) -> OrchestratorPlanner:
         """Build the production strict-structured DeepSeek adapter."""
-        return cls(available_tools, structured_parser=DeepSeekQuestionParser())
+        return cls(
+            available_tools,
+            structured_parser=DeepSeekQuestionParser(),
+            issuer_registry=issuer_registry,
+        )
 
     def plan_question(self, question: str) -> PlannedResearchTask:
         """Create a valid AgentTask and a finite route from one natural-language question."""
@@ -285,9 +296,41 @@ class OrchestratorPlanner:
         tools = [item for item in config["tools"] if item in self.available_tools]
         required = list(config["evidence"])
         task_id = "research-" + hashlib.sha256(question.encode("utf-8")).hexdigest()[:12]
+        question_issuers = self.issuer_registry.match_all(question)
+        issuer_profile = None
+        if len(question_issuers) <= 1:
+            issuer_profile = (
+                self.issuer_registry.resolve(parsed.issuer)
+                or self.issuer_registry.resolve(parsed.ticker)
+                or (question_issuers[0] if question_issuers else None)
+            )
+        all_issuers = question_issuers or ((issuer_profile,) if issuer_profile else ())
+        multiple_issuers = len(all_issuers) > 1
         constraints = {
-            "issuer": parsed.issuer or self._issuer(question),
-            "ticker": parsed.ticker or self._ticker(question),
+            "issuer": (
+                None
+                if multiple_issuers
+                else issuer_profile.name
+                if issuer_profile
+                else parsed.issuer
+            ),
+            "ticker": (
+                None
+                if multiple_issuers
+                else (
+                    issuer_profile.ticker
+                    if issuer_profile
+                    else parsed.ticker or self._ticker(question)
+                )
+            ),
+            "issuers": [
+                {
+                    "entity_id": issuer.entity_id,
+                    "name": issuer.name,
+                    "ticker": issuer.ticker,
+                }
+                for issuer in all_issuers
+            ],
             "research_domain": domain.value,
             "required_evidence": required,
             "explicit_constraints": parsed.constraints,
@@ -415,24 +458,21 @@ class OrchestratorPlanner:
         best = max(scores, key=scores.get)
         return best if scores[best] else ResearchDomain.UNSUPPORTED
 
-    @staticmethod
-    def _deterministic_parse(question: str) -> ParsedQuestion:
+    def _deterministic_parse(self, question: str) -> ParsedQuestion:
+        issuer = self.issuer_registry.match_text(question)
         return ParsedQuestion(
             objective=question,
-            issuer=OrchestratorPlanner._issuer(question),
-            ticker=OrchestratorPlanner._ticker(question),
+            issuer=issuer.name if issuer else None,
+            ticker=issuer.ticker if issuer else self._ticker(question),
         )
 
     @staticmethod
-    def _issuer(question: str) -> str | None:
-        if "云南锗业" in question or "002428" in question:
-            return "云南锗业"
-        return None
-
-    @staticmethod
     def _ticker(question: str) -> str | None:
-        match = re.search(r"(?<!\d)(\d{6})(?:\.SZ)?(?!\d)", question, re.I)
-        return f"{match.group(1)}.SZ" if match else None
+        match = re.search(r"(?<!\d)(\d{6})(?:\.(SZ|SH|BJ))?(?!\d)", question, re.I)
+        if not match:
+            return None
+        suffix = match.group(2)
+        return f"{match.group(1)}.{suffix.upper()}" if suffix else match.group(1)
 
     @staticmethod
     def _adjust_arguments(arguments: dict) -> dict:

@@ -18,6 +18,10 @@ from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 from pydantic import BaseModel, Field
 
+from tools.corpus_registry import (
+    DEFAULT_REGISTRY_FILENAME,
+    CorpusRegistry,
+)
 from tools.pdf_parser import parse_pdf
 
 PACKAGE_SCHEMA_VERSION = 1
@@ -91,6 +95,7 @@ class DocumentPackage(BaseModel):
     schema_version: Literal[1] = PACKAGE_SCHEMA_VERSION
     corpus_fingerprint: str = Field(min_length=64, max_length=64)
     corpus_root: str
+    registry_sha256: str | None = Field(default=None, min_length=64, max_length=64)
     documents: list[SourceDocument] = Field(default_factory=list)
     elements: list[DocumentElement] = Field(default_factory=list)
 
@@ -111,6 +116,11 @@ class DocumentPackage(BaseModel):
         """
 
         root = Path(corpus_root).resolve()
+        registry_path = root / DEFAULT_REGISTRY_FILENAME
+        issuer_registry = CorpusRegistry.load_optional(root)
+        registry_sha256 = (
+            _sha256_bytes(registry_path.read_bytes()) if registry_path.is_file() else None
+        )
         files = sorted(
             path
             for directory in include_directories
@@ -121,7 +131,9 @@ class DocumentPackage(BaseModel):
         )
         documents: list[SourceDocument] = []
         elements: list[DocumentElement] = []
-        document_fingerprints: list[str] = []
+        document_fingerprints: list[str] = (
+            [f"{DEFAULT_REGISTRY_FILENAME}:{registry_sha256}"] if registry_sha256 else []
+        )
         for path in files:
             relative = path.relative_to(root).as_posix()
             document_sha256 = _sha256_bytes(path.read_bytes())
@@ -129,7 +141,10 @@ class DocumentPackage(BaseModel):
             auxiliary_path = sidecar.relative_to(root).as_posix() if sidecar.is_file() else None
             auxiliary_sha256 = _sha256_bytes(sidecar.read_bytes()) if sidecar.is_file() else None
             document_fingerprints.append(f"{relative}:{document_sha256}:{auxiliary_sha256 or ''}")
-            source_type, classification, issuer, year = source_metadata(relative)
+            source_type, classification, issuer, year = source_metadata(
+                relative,
+                issuer_registry=issuer_registry,
+            )
             document_id = (
                 "doc-" + _sha256_text(f"{relative}|{document_sha256}|{auxiliary_sha256 or ''}")[:20]
             )
@@ -195,6 +210,10 @@ class DocumentPackage(BaseModel):
             except (OSError, UnicodeError, ValueError) as exc:
                 gap_reason = f"解析失败：{type(exc).__name__}: {exc}"
                 status = "skipped"
+            if issuer is not None:
+                parsed_elements = [
+                    item.model_copy(update={"issuer": issuer}) for item in parsed_elements
+                ]
             if not parsed_elements and gap_reason is None:
                 gap_reason = "未提取到可索引内容。"
             elements.extend(parsed_elements)
@@ -221,6 +240,7 @@ class DocumentPackage(BaseModel):
         return cls(
             corpus_fingerprint=fingerprint,
             corpus_root=str(root),
+            registry_sha256=registry_sha256,
             documents=documents,
             elements=elements,
         )
@@ -237,6 +257,13 @@ class DocumentPackage(BaseModel):
 
         root = Path(corpus_root).resolve()
         stale = []
+        if self.registry_sha256:
+            registry_path = root / DEFAULT_REGISTRY_FILENAME
+            if (
+                not registry_path.is_file()
+                or _sha256_bytes(registry_path.read_bytes()) != self.registry_sha256
+            ):
+                stale.append(DEFAULT_REGISTRY_FILENAME)
         for document in self.documents:
             source = (root / document.source_path).resolve()
             if not source.is_relative_to(root) or not source.is_file():
@@ -263,6 +290,8 @@ class DocumentPackage(BaseModel):
         root = Path(corpus_root).resolve()
         stale = package.stale_sources(root)
         if stale:
+            if DEFAULT_REGISTRY_FILENAME in stale:
+                raise ValueError("公司注册表已变化，请重新入库并重建受控语料索引。")
             raise ValueError(
                 "文档包已过期；以下来源已变化或缺失，请重新入库：" + "、".join(stale[:5])
             )
@@ -270,7 +299,11 @@ class DocumentPackage(BaseModel):
         return package
 
 
-def source_metadata(relative: str) -> tuple[str, str, str | None, int | None]:
+def source_metadata(
+    relative: str,
+    *,
+    issuer_registry: CorpusRegistry | None = None,
+) -> tuple[str, str, str | None, int | None]:
     """Infer stable source metadata from the controlled corpus layout."""
 
     directory = relative.split("/", 1)[0]
@@ -299,7 +332,8 @@ def source_metadata(relative: str) -> tuple[str, str, str | None, int | None]:
     source_type = source_types.get(directory, "controlled_source")
     classification = classifications.get(source_type, "controlled_source")
     name = Path(relative).name
-    issuer = "云南锗业" if "云南锗业" in name else ("驰宏锌锗" if "驰宏锌锗" in name else None)
+    registered_issuer = issuer_registry.match_text(name) if issuer_registry is not None else None
+    issuer = registered_issuer.name if registered_issuer is not None else None
     year_match = re.search(r"20\d{2}", name)
     year = int(year_match.group()) if year_match else None
     return source_type, classification, issuer, year

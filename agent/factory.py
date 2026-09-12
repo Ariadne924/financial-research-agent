@@ -9,6 +9,7 @@ from agent.planners import DeepSeekPlanner, OfflineDemoPlanner
 from agent.research_agent import ResearchAgent
 from agent.skill_loader import load_skills
 from config import settings
+from tools.corpus_registry import CorpusRegistry
 
 SKILL_NAMES = [
     "research-planner",
@@ -28,7 +29,8 @@ def build_research_agent() -> ResearchAgent:
     available_tools = [item["name"] for item in registry.descriptions()]
     # Routing is harness-owned and deterministic. A second, unlogged model call
     # before the agent loop added latency and another avoidable failure point.
-    orchestrator = OrchestratorPlanner(available_tools)
+    issuer_registry = CorpusRegistry.load_optional(settings.DATA_DIR)
+    orchestrator = OrchestratorPlanner(available_tools, issuer_registry=issuer_registry)
     return ResearchAgent(
         planner=planner,
         tools=registry,
